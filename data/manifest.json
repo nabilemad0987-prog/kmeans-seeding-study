@@ -1,0 +1,104 @@
+{
+  "generated_by": "scripts/build_instances.py",
+  "instances": {
+    "iris": {
+      "n": 150,
+      "d": 4,
+      "k": 3,
+      "file": "iris.f32",
+      "source": "https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data (UCI Iris, sha256 6f608b71a7317216319b4d27b4d9bc84e6abd734eda7872b71a458569e2656c0)",
+      "preprocessing": "4 numeric features kept, class column dropped, per-feature z-score",
+      "notes": ""
+    },
+    "blobs_1000": {
+      "n": 1000,
+      "d": 4,
+      "k": 3,
+      "file": "blobs_1000.f32",
+      "source": "sklearn.datasets.make_blobs(n_samples=1000, n_features=4, centers=3, cluster_std=1.2, random_state=11, shuffle=True)",
+      "preprocessing": "per-feature z-score",
+      "notes": "reproduces the paper's synthetic sets as documented"
+    },
+    "blobs_5000": {
+      "n": 5000,
+      "d": 4,
+      "k": 3,
+      "file": "blobs_5000.f32",
+      "source": "sklearn.datasets.make_blobs(n_samples=5000, n_features=4, centers=3, cluster_std=1.2, random_state=12, shuffle=True)",
+      "preprocessing": "per-feature z-score",
+      "notes": "reproduces the paper's synthetic sets as documented"
+    },
+    "blobs_10000": {
+      "n": 10000,
+      "d": 4,
+      "k": 3,
+      "file": "blobs_10000.f32",
+      "source": "sklearn.datasets.make_blobs(n_samples=10000, n_features=4, centers=3, cluster_std=1.2, random_state=13, shuffle=True)",
+      "preprocessing": "per-feature z-score",
+      "notes": "reproduces the paper's synthetic sets as documented"
+    },
+    "scaling_2000": {
+      "n": 2000,
+      "d": 4,
+      "k": 3,
+      "file": "scaling_2000.f32",
+      "source": "make_blobs(n_samples=2000, n_features=4, centers=3, cluster_std=1.2, random_state=11, shuffle=True)",
+      "preprocessing": "per-feature z-score",
+      "notes": "scaling study only"
+    },
+    "scaling_20000": {
+      "n": 20000,
+      "d": 4,
+      "k": 3,
+      "file": "scaling_20000.f32",
+      "source": "make_blobs(n_samples=20000, n_features=4, centers=3, cluster_std=1.2, random_state=11, shuffle=True)",
+      "preprocessing": "per-feature z-score",
+      "notes": "scaling study only"
+    },
+    "scaling_40000": {
+      "n": 40000,
+      "d": 4,
+      "k": 3,
+      "file": "scaling_40000.f32",
+      "source": "make_blobs(n_samples=40000, n_features=4, centers=3, cluster_std=1.2, random_state=11, shuffle=True)",
+      "preprocessing": "per-feature z-score",
+      "notes": "scaling study only"
+    },
+    "wine": {
+      "n": 178,
+      "d": 13,
+      "k": 3,
+      "file": "wine.f32",
+      "source": "https://archive.ics.uci.edu/ml/machine-learning-databases/wine/wine.data (UCI Wine, sha256 6be6b1203f3d51df0b553a70e57b8a723cd405683958204f96d23d7cd6aea659)",
+      "preprocessing": "cultivar column dropped, 13 features, per-feature z-score",
+      "notes": ""
+    },
+    "optdigits": {
+      "n": 3823,
+      "d": 64,
+      "k": 10,
+      "file": "optdigits.f32",
+      "source": "https://archive.ics.uci.edu/ml/machine-learning-databases/optdigits/optdigits.tra (UCI Optical Recognition of Handwritten Digits, training split, sha256 e1b683cc211604fe8fd8c4417e6a69f31380e0c61d4af22e93cc21e9257ffedd)",
+      "preprocessing": "training split only, label column dropped, 64 pixels, per-feature z-score",
+      "notes": ""
+    },
+    "segmentation": {
+      "n": 2310,
+      "d": 19,
+      "k": 7,
+      "file": "segmentation.f32",
+      "source": "https://archive.ics.uci.edu/ml/machine-learning-databases/image/segmentation.data + segmentation.test (UCI Image Segmentation, sha256 ed5b5aee8081bbe875357149f73f50d7085e22cc0897f5b52eb7b52fea969a5b)",
+      "preprocessing": "train and test files concatenated (230+2100), class column dropped, 19 features, per-feature z-score",
+      "notes": ""
+    },
+    "mnist": {
+      "n": 10000,
+      "d": 784,
+      "k": 10,
+      "file": "mnist.f32",
+      "source": "https://storage.googleapis.com/cvdf-datasets/mnist/ (MNIST training images + labels, sha256 440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609)",
+      "preprocessing": "1000 images per digit sampled without replacement (numpy default_rng(2026), stratified), pixels /255, per-pixel z-score",
+      "notes": "subset of 10000 points, k=10"
+    }
+  }
+}

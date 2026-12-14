@@ -1,0 +1,5 @@
+bin_kmeans
+data/*.f32
+data/raw/
+__pycache__/
+*.pyc
