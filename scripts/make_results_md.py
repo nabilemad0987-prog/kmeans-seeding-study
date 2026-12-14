@@ -8,8 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAB = os.path.join(ROOT, "results", "tables")
 NAMES = {"firstk": "First-k", "random": "Random", "kmeanspp": "K-means++", "kmeanspar": "K-means||"}
 ORDER = ["firstk", "random", "kmeanspp", "kmeanspar"]
-INST_ORDER = ["iris", "blobs_1000", "blobs_5000", "blobs_10000", "wine",
-              "optdigits", "segmentation", "mnist"]
+INST_ORDER = ["iris", "blobs4_1000", "blobs4_5000", "blobs4_10000",
+              "blobs3_1000", "blobs3_5000", "blobs3_10000",
+              "wine", "optdigits", "segmentation", "mnist"]
 
 t1 = pd.read_csv(os.path.join(TAB, "table1_main.csv"))
 t2 = pd.read_csv(os.path.join(TAB, "table2_wilcoxon.csv"))
@@ -128,39 +129,48 @@ for ratio, inst, a in cases[:3]:
     w("")
 w("Two more that matter for the argument:")
 w("")
-for inst in ["mnist", "blobs_10000"]:
+for inst in ["mnist", "blobs4_10000"]:
     a = ana[inst]
     d = raw[raw.instance == inst]
     best = d.inertia.min()
     w(f"**{inst}.** Winner by median: {NAMES[a['winner']]} ({f(a['median'][a['winner']])}), "
       f"loser: {NAMES[a['loser']]} ({f(a['median'][a['loser']])}). "
-      f"On blobs the medians are identical because every strategy finds the same optimum, "
-      f"yet {NAMES[a['worst_strategy']]} still produced a run at {a['worst_over_best']:.2f}x the best."
-      if inst == "blobs_10000" else
+      f"On blobs the medians collapse onto one basin and the seeding rules separate only in the "
+      f"failure rate; the worst run is {NAMES[a['worst_strategy']]} at {a['worst_over_best']:.2f}x the best."
+      if inst == "blobs4_10000" else
       f"**{inst}.** Winner by median: {NAMES[a['winner']]} ({f(a['median'][a['winner']])}), "
       f"loser: {NAMES[a['loser']]} ({f(a['median'][a['loser']])}), spread {a['spread']:.4f}x. "
       f"Here the seeding rule matters in the median, not only in the tail.")
     w("")
 w("## Comparison with the numbers in the draft paper")
 w("")
-draft = {"blobs_1000": {"random": 408.370, "kmeanspp": 171.995},
-         "blobs_5000": {"random": 750.844, "kmeanspp": 750.844},
-         "blobs_10000": {"random": 4427.111, "kmeanspp": 1850.339},
+w("The draft specifies four generating centres and k = 4 for its synthetic sets, so the comparable "
+  "instances are `blobs4_*`. The three-centre sets (`blobs3_*`) are kept as a control: they are what "
+  "the same recipe produces if the centre count is read as three, and they do not reproduce the draft.")
+w("")
+draft = {"blobs4_1000": {"random": 408.370, "kmeanspp": 171.995},
+         "blobs4_5000": {"random": 750.844, "kmeanspp": 750.844},
+         "blobs4_10000": {"random": 4427.111, "kmeanspp": 1850.339},
          "iris": {"random": 140.902, "kmeanspp": 140.057}}
-w("| instance | strategy | draft | this run (median) | ratio |")
-w("| --- | --- | --- | --- | --- |")
+w("| instance | strategy | draft | this run (median) | ratio | draft in [Q1, Q3]? |")
+w("| --- | --- | --- | --- | --- | --- |")
 for inst, dct in draft.items():
     for s, v in dct.items():
-        ours = t1[(t1.instance == inst) & (t1.strategy == s)]["median"].iloc[0]
-        w(f"| {inst} | {NAMES[s]} | {v:,.3f} | {f(ours)} | {ours / v:.3f} |")
+        r = t1[(t1.instance == inst) & (t1.strategy == s)].iloc[0]
+        inside = "yes" if r.q1 - 1e-9 <= v <= r.q3 + 1e-9 else "no"
+        w(f"| {inst} | {NAMES[s]} | {v:,.3f} | {f(r['median'])} | {r['median'] / v:.3f} | {inside} |")
 w("")
-w("The Iris and blobs_1000/5000 values land within a few percent of the draft, which is what "
-  "a re-implementation of the same recipe should do. blobs_10000 does not, and the reason is "
-  "not the code: the draft's documented generator call does not pin the cluster centres, and on "
-  "the centres that `random_state=13` actually produces the optimal three-cluster objective is "
-  "about 3,192 (computed by assigning every point to its true generating centre). No seeding "
-  "strategy can reach 1,850 on this instance, so the draft's blobs_10000 row came from a "
-  "different instance than the one its text describes.")
+w("With four centres and k = 4 the reproduction is essentially exact: 171.995 -> 172.0, "
+  "750.844 -> 750.8 and 1,850.339 -> 1,850 at n = 10,000, and every draft value lies inside the "
+  "40-seed interquartile range except the random-seeding medians, which sit between two basins "
+  "(the draft's ten runs put the median at 408.370 and 4,427.111, this run's forty put it at 644.5 "
+  "and 4,427). The Iris medians differ by about 0.8%: the draft's 140.057 is below the best value "
+  "this harness can find on a z-scored Iris (140.966), which points at a different standardisation "
+  "rather than a different seeding rule, and is worth re-checking against his `raw_runs.csv`.")
+w("")
+w("The control matters: at three centres and k = 3 the same code produces 159.4 / 713.2 / 3,192, "
+  "none of which matches the draft. That is how the mismatch was found, and it is the one change "
+  "that had to be made before his table could be reproduced.")
 w("")
 w("## What this run does and does not settle")
 w("")

@@ -58,12 +58,20 @@ save("iris", standardise(X), 3,
 
 # ---- synthetic blobs (his three, plus scaling sizes) ------------------------
 from sklearn.datasets import make_blobs
+# blobs4_*: four generating centres and k = 4, which is what the draft paper specifies.
+for n, rs in [(1000, 11), (5000, 12), (10000, 13)]:
+    Xb, _ = make_blobs(n_samples=n, n_features=4, centers=4, cluster_std=1.2,
+                       random_state=rs, shuffle=True)
+    save(f"blobs4_{n}", standardise(Xb), 4,
+         f"sklearn.datasets.make_blobs(n_samples={n}, n_features=4, centers=4, cluster_std=1.2, random_state={rs}, shuffle=True)",
+         "per-feature z-score", "four generating centres and k=4, matching the draft paper")
+# blobs3_*: the same recipe with three centres and k = 3, kept as a control.
 for n, rs in [(1000, 11), (5000, 12), (10000, 13)]:
     Xb, _ = make_blobs(n_samples=n, n_features=4, centers=3, cluster_std=1.2,
                        random_state=rs, shuffle=True)
-    save(f"blobs_{n}", standardise(Xb), 3,
+    save(f"blobs3_{n}", standardise(Xb), 3,
          f"sklearn.datasets.make_blobs(n_samples={n}, n_features=4, centers=3, cluster_std=1.2, random_state={rs}, shuffle=True)",
-         "per-feature z-score", "reproduces the paper's synthetic sets as documented")
+         "per-feature z-score", "three generating centres and k=3 (control)")
 for n in (2000, 20000, 40000):
     Xb, _ = make_blobs(n_samples=n, n_features=4, centers=3, cluster_std=1.2,
                        random_state=11, shuffle=True)

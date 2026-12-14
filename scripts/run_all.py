@@ -17,9 +17,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.path.join(ROOT, "bin_kmeans")
 MAN = json.load(open(os.path.join(ROOT, "data", "manifest.json")))["instances"]
 
-MAIN = ["iris", "blobs_1000", "blobs_5000", "blobs_10000",
+MAIN = ["iris", "blobs4_1000", "blobs4_5000", "blobs4_10000",
+        "blobs3_1000", "blobs3_5000", "blobs3_10000",
         "wine", "optdigits", "segmentation", "mnist"]
-SCALING = ["blobs_1000", "scaling_2000", "blobs_5000", "blobs_10000",
+SCALING = ["blobs3_1000", "scaling_2000", "blobs3_5000", "blobs3_10000",
            "scaling_20000", "scaling_40000"]
 STRATS = ["firstk", "random", "kmeanspp", "kmeanspar"]
 COLS = ["instance", "n", "d", "k", "strategy", "trials", "l", "rounds", "seed",
@@ -85,7 +86,7 @@ def do_scaling(seeds=10):
 
 
 def do_ablation(seeds=20):
-    insts = ["iris", "blobs_10000", "wine", "optdigits"]
+    insts = ["iris", "blobs4_10000", "wine", "optdigits"]
     rows = []
     for inst in insts:
         k = MAN[inst]["k"]

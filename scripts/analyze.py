@@ -28,8 +28,9 @@ os.makedirs(TAB, exist_ok=True); os.makedirs(FIG, exist_ok=True)
 
 NAMES = {"firstk": "First-k", "random": "Random", "kmeanspp": "K-means++", "kmeanspar": "K-means||"}
 ORDER = ["firstk", "random", "kmeanspp", "kmeanspar"]
-INST_ORDER = ["iris", "blobs_1000", "blobs_5000", "blobs_10000", "wine",
-              "optdigits", "segmentation", "mnist"]
+INST_ORDER = ["iris", "blobs4_1000", "blobs4_5000", "blobs4_10000",
+              "blobs3_1000", "blobs3_5000", "blobs3_10000",
+              "wine", "optdigits", "segmentation", "mnist"]
 
 
 def holm(pvals):
@@ -106,7 +107,7 @@ def main():
     # ---------------------------------------------------------------- table 3 (ablation)
     ab = pd.read_csv(os.path.join(ROOT, "results", "ablation_runs.csv"))
     rows = []
-    for inst in ["iris", "blobs_10000", "wine", "optdigits"]:
+    for inst in ["iris", "blobs4_10000", "wine", "optdigits"]:
         d = ab[ab.instance == inst]
         best = d.inertia.min()
         for trials in [1, 2, 4, 8]:
@@ -170,7 +171,11 @@ def main():
                          "figure.dpi": 160, "savefig.bbox": "tight"})
     # fig 1: objective relative to best, per instance
     YMAX = 1.12
-    fig, axes = plt.subplots(2, 4, figsize=(13, 6.0), constrained_layout=True)
+    ncol = 4
+    nrow = (len(INST_ORDER) + ncol - 1) // ncol
+    fig, axes = plt.subplots(nrow, ncol, figsize=(13, 2.9 * nrow), constrained_layout=True)
+    for ax in axes.ravel()[len(INST_ORDER):]:
+        ax.axis("off")
     for ax, inst in zip(axes.ravel(), INST_ORDER):
         d = df[df.instance == inst]
         best = d.inertia.min()
@@ -229,7 +234,7 @@ def main():
 
     # fig 4: ablation
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.6))
-    for inst in ["iris", "blobs_10000", "wine", "optdigits"]:
+    for inst in ["iris", "blobs4_10000", "wine", "optdigits"]:
         d = ab[(ab.instance == inst) & (ab.strategy == "kmeanspp")]
         m = d.groupby("trials").inertia.median()
         axes[0].plot(m.index, m.values / m.values.min(), "o-", label=inst, ms=4)

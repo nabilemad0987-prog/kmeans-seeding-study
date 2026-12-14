@@ -22,7 +22,76 @@
     },
     "best_time_ms": 0.016
   },
-  "blobs_1000": {
+  "blobs4_1000": {
+    "best": 171.995143,
+    "median": {
+      "firstk": 644.499748,
+      "random": 644.4996125,
+      "kmeanspp": 171.995143,
+      "kmeanspar": 171.995143
+    },
+    "winner": "kmeanspp",
+    "loser": "firstk",
+    "spread": 3.747197372893256,
+    "worst_strategy": "random",
+    "worst_seed": 1,
+    "worst_inertia": 1951.687599,
+    "worst_over_best": 11.34734135486605,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 16,
+      "kmeanspp": 34,
+      "kmeanspar": 35
+    },
+    "best_time_ms": 0.0597
+  },
+  "blobs4_5000": {
+    "best": 750.843654,
+    "median": {
+      "firstk": 4446.55905,
+      "random": 750.843654,
+      "kmeanspp": 750.843654,
+      "kmeanspar": 750.843654
+    },
+    "winner": "random",
+    "loser": "firstk",
+    "spread": 5.922083813736275,
+    "worst_strategy": "random",
+    "worst_seed": 0,
+    "worst_inertia": 4446.562283,
+    "worst_over_best": 5.922088119559442,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 22,
+      "kmeanspp": 35,
+      "kmeanspar": 39
+    },
+    "best_time_ms": 0.2905
+  },
+  "blobs4_10000": {
+    "best": 1850.339305,
+    "median": {
+      "firstk": 10181.564447,
+      "random": 4426.708337,
+      "kmeanspp": 1850.339305,
+      "kmeanspar": 1850.339305
+    },
+    "winner": "kmeanspp",
+    "loser": "firstk",
+    "spread": 5.502539139436375,
+    "worst_strategy": "random",
+    "worst_seed": 21,
+    "worst_inertia": 10181.590792,
+    "worst_over_best": 5.502553377365564,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 19,
+      "kmeanspp": 28,
+      "kmeanspar": 33
+    },
+    "best_time_ms": 0.618
+  },
+  "blobs3_1000": {
     "best": 159.395873,
     "median": {
       "firstk": 159.395873,
@@ -43,9 +112,9 @@
       "kmeanspp": 37,
       "kmeanspar": 37
     },
-    "best_time_ms": 0.0488
+    "best_time_ms": 0.0485
   },
-  "blobs_5000": {
+  "blobs3_5000": {
     "best": 713.206487,
     "median": {
       "firstk": 713.206487,
@@ -66,9 +135,9 @@
       "kmeanspp": 38,
       "kmeanspar": 39
     },
-    "best_time_ms": 0.2292
+    "best_time_ms": 0.2299
   },
-  "blobs_10000": {
+  "blobs3_10000": {
     "best": 3191.968504,
     "median": {
       "firstk": 3191.968504,
@@ -89,7 +158,7 @@
       "kmeanspp": 36,
       "kmeanspar": 39
     },
-    "best_time_ms": 0.6501
+    "best_time_ms": 0.644
   },
   "wine": {
     "best": 1277.92849,
