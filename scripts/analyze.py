@@ -169,22 +169,35 @@ def main():
     plt.rcParams.update({"font.size": 9, "axes.grid": True, "grid.alpha": .3,
                          "figure.dpi": 160, "savefig.bbox": "tight"})
     # fig 1: objective relative to best, per instance
-    fig, axes = plt.subplots(2, 4, figsize=(11, 5.2))
+    YMAX = 1.12
+    fig, axes = plt.subplots(2, 4, figsize=(13, 6.0), constrained_layout=True)
     for ax, inst in zip(axes.ravel(), INST_ORDER):
         d = df[df.instance == inst]
         best = d.inertia.min()
         data = [d[d.strategy == s].inertia.values / best for s in ORDER]
-        bp = ax.boxplot(data, labels=[NAMES[s] for s in ORDER], showfliers=True, patch_artist=True,
-                        widths=.6)
+        bp = ax.boxplot(data, labels=[NAMES[s] for s in ORDER], showfliers=False,
+                        patch_artist=True, widths=.62)
         for patch in bp["boxes"]:
             patch.set_facecolor("#cfe0f3"); patch.set_edgecolor("#3b6ea5")
         for med in bp["medians"]:
             med.set_color("#12355b"); med.set_linewidth(1.4)
-        ax.set_title(f"{inst} (n={int(d.n.iloc[0])}, k={int(d.k.iloc[0])})", fontsize=9)
-        ax.set_ylabel("inertia / best" if inst in ("iris", "wine", "optdigits", "mnist") else "")
-        ax.tick_params(axis="x", labelrotation=30)
-        ax.set_ylim(0.98, min(1.6, max(1.05, max(v.max() / best for v in data) * 1.02)))
-    fig.suptitle("Final objective over 40 matched seeds, relative to the best run on each instance", y=1.02)
+        # runs above the axis limit are shown as triangles on the top edge, never hidden
+        for i, v in enumerate(data, start=1):
+            above = v[v > YMAX]
+            if above.size:
+                ax.plot([i] * above.size, [YMAX * 0.995] * above.size, "v",
+                        color="#a33", ms=3.2, clip_on=False)
+        ax.set_ylim(0.995, YMAX)
+        ax.set_title(f"{inst}  n={int(d.n.iloc[0])}, k={int(d.k.iloc[0])}", fontsize=9)
+        ax.set_xticks(range(1, len(ORDER) + 1))
+        ax.set_xticklabels(["First-k", "Random", "K++", "K||"], fontsize=8)
+        ax.text(0.03, 0.93, "max x%.2f" % max(v.max() for v in data),
+                transform=ax.transAxes, fontsize=7.5, color="#444",
+                bbox=dict(facecolor="white", alpha=.85, edgecolor="none", pad=1.2))
+        if inst in ("iris", "wine", "optdigits", "mnist"):
+            ax.set_ylabel("inertia / best run")
+    fig.suptitle("Final objective over 40 matched seeds, relative to the best run on each instance "
+                 "(triangles: runs above 1.12, see the max in each panel)", fontsize=10)
     fig.savefig(os.path.join(FIG, "fig1_objective_relative.png")); plt.close(fig)
 
     # fig 2: failure rate and within-1% rate
