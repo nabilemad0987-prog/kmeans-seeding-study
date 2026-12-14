@@ -1,0 +1,186 @@
+{
+  "iris": {
+    "best": 140.965816,
+    "median": {
+      "firstk": 141.154177,
+      "random": 141.220886,
+      "kmeanspp": 141.154177,
+      "kmeanspar": 142.110636
+    },
+    "winner": "firstk",
+    "loser": "kmeanspar",
+    "spread": 1.0067759879326843,
+    "worst_strategy": "random",
+    "worst_seed": 1,
+    "worst_inertia": 197.701401,
+    "worst_over_best": 1.402477612019073,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 1,
+      "kmeanspp": 2,
+      "kmeanspar": 2
+    },
+    "best_time_ms": 0.016
+  },
+  "blobs_1000": {
+    "best": 159.395873,
+    "median": {
+      "firstk": 159.395873,
+      "random": 159.395873,
+      "kmeanspp": 159.395873,
+      "kmeanspar": 159.395873
+    },
+    "winner": "firstk",
+    "loser": "firstk",
+    "spread": 1.0,
+    "worst_strategy": "random",
+    "worst_seed": 16,
+    "worst_inertia": 1051.669637,
+    "worst_over_best": 6.597847342007405,
+    "exact_best_wins": {
+      "firstk": 40,
+      "random": 29,
+      "kmeanspp": 37,
+      "kmeanspar": 37
+    },
+    "best_time_ms": 0.0488
+  },
+  "blobs_5000": {
+    "best": 713.206487,
+    "median": {
+      "firstk": 713.206487,
+      "random": 713.206487,
+      "kmeanspp": 713.206487,
+      "kmeanspar": 713.206487
+    },
+    "winner": "firstk",
+    "loser": "firstk",
+    "spread": 1.0,
+    "worst_strategy": "random",
+    "worst_seed": 11,
+    "worst_inertia": 7731.883315,
+    "worst_over_best": 10.841016530181951,
+    "exact_best_wins": {
+      "firstk": 40,
+      "random": 29,
+      "kmeanspp": 38,
+      "kmeanspar": 39
+    },
+    "best_time_ms": 0.2292
+  },
+  "blobs_10000": {
+    "best": 3191.968504,
+    "median": {
+      "firstk": 3191.968504,
+      "random": 3191.968504,
+      "kmeanspp": 3191.968504,
+      "kmeanspar": 3191.968504
+    },
+    "winner": "firstk",
+    "loser": "firstk",
+    "spread": 1.0,
+    "worst_strategy": "random",
+    "worst_seed": 10,
+    "worst_inertia": 8959.003449,
+    "worst_over_best": 2.8067330356715825,
+    "exact_best_wins": {
+      "firstk": 40,
+      "random": 34,
+      "kmeanspp": 36,
+      "kmeanspar": 39
+    },
+    "best_time_ms": 0.6501
+  },
+  "wine": {
+    "best": 1277.92849,
+    "median": {
+      "firstk": 1279.731125,
+      "random": 1279.966154,
+      "kmeanspp": 1279.966154,
+      "kmeanspar": 1279.8486395
+    },
+    "winner": "firstk",
+    "loser": "random",
+    "spread": 1.0001836549845577,
+    "worst_strategy": "random",
+    "worst_seed": 11,
+    "worst_inertia": 1595.277927,
+    "worst_over_best": 1.2483311386226315,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 10,
+      "kmeanspp": 9,
+      "kmeanspar": 8
+    },
+    "best_time_ms": 0.031
+  },
+  "optdigits": {
+    "best": 151968.720853,
+    "median": {
+      "firstk": 155582.379551,
+      "random": 154823.0254515,
+      "kmeanspp": 154503.05459249998,
+      "kmeanspar": 154558.05851449998
+    },
+    "winner": "kmeanspp",
+    "loser": "firstk",
+    "spread": 1.006985783946775,
+    "worst_strategy": "kmeanspar",
+    "worst_seed": 39,
+    "worst_inertia": 161530.564227,
+    "worst_over_best": 1.0629198121845693,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 0,
+      "kmeanspp": 0,
+      "kmeanspar": 1
+    },
+    "best_time_ms": 23.928
+  },
+  "segmentation": {
+    "best": 12925.037815,
+    "median": {
+      "firstk": 14774.768058,
+      "random": 14107.0239695,
+      "kmeanspp": 13661.112869,
+      "kmeanspar": 13716.4388315
+    },
+    "winner": "kmeanspp",
+    "loser": "firstk",
+    "spread": 1.0815200928122863,
+    "worst_strategy": "random",
+    "worst_seed": 19,
+    "worst_inertia": 19291.730969,
+    "worst_over_best": 1.4925860368943145,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 2,
+      "kmeanspp": 0,
+      "kmeanspar": 0
+    },
+    "best_time_ms": 1.3874
+  },
+  "mnist": {
+    "best": 5655164.256192,
+    "median": {
+      "firstk": 5712046.238813,
+      "random": 5666791.405894,
+      "kmeanspp": 5731761.805421,
+      "kmeanspar": 5691672.8329355
+    },
+    "winner": "random",
+    "loser": "kmeanspp",
+    "spread": 1.0114651122431337,
+    "worst_strategy": "kmeanspp",
+    "worst_seed": 24,
+    "worst_inertia": 5902190.075443,
+    "worst_over_best": 1.043681457878173,
+    "exact_best_wins": {
+      "firstk": 0,
+      "random": 1,
+      "kmeanspp": 0,
+      "kmeanspar": 0
+    },
+    "best_time_ms": 576.2346
+  }
+}
