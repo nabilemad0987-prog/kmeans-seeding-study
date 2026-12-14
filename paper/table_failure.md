@@ -1,4 +1,4 @@
-| instance | First-k | Random | K-means++ | K-means|| |
+| instance | First-k | Random | K-means++ | K-means\|\| |
 | --- | --- | --- | --- | --- |
 | iris | 0.000 | 0.250 | 0.125 | 0.225 |
 | blobs4_1000 | 1.000 | 0.600 | 0.150 | 0.125 |

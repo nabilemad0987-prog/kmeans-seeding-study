@@ -1,6 +1,6 @@
 ---
 title: "When Distance-Aware Seeding Pays Off, and When It Reverses"
-subtitle: "A 2,320-run comparison of four K-means initialisation strategies on synthetic and real instances"
+subtitle: "A 2,800-run comparison of four K-means initialisation strategies on synthetic and real instances"
 ---
 
 Nabil Emad Salah El-Sayed Negm, Omar Mohamed El-Sayed Mostafa El-Kenany, Somaya Hisham El-Sayed Ahmed Ali Gomaa
@@ -11,7 +11,7 @@ Algorithms Course Project, supervised by Dr. Fatma Talaat
 
 # Abstract
 
-K-means is sensitive to its initial centres, and distance-aware seeding is widely assumed to pay for itself. We ask, in one sentence: **on which instances does a distance-aware seeding rule lower the final objective, and on which does it lose to uniform random seeding?** Four rules are compared inside one C++17 implementation that shares the Lloyd loop, the data layout, the compiler and the flags: first-k, uniform random, K-means++ and canonical K-means|| with its weighted reduction. Each rule runs on eleven instances with 40 seeds and matched random streams, 1,760 timed runs, plus a 240-run scaling study and an 800-run ablation. The answer depends on dimension. On MNIST (10,000 points, 784 dimensions, k = 10) uniform random seeding reached a median inertia 1.06% below K-means++ (5,666,791 against 5,731,762; Holm-corrected p = 5.8e-9) and missed the best basin in 2.5% of runs against 70%. On the four-centre synthetic sets of the original study, K-means++ cut the failure rate from 60% to 15% at n = 1,000 and from 52.5% to 30% at n = 10,000. On the two mid-dimensional real sets the seeded rules were statistically indistinguishable. Median-only reporting at ten repetitions cannot see any of this; the failure rate can.
+K-means is sensitive to its initial centres, and distance-aware seeding is widely assumed to pay for itself. We ask, in one sentence: **on which instances does a distance-aware seeding rule lower the final objective, and on which does it lose to uniform random seeding?** Four rules are compared inside one C++17 implementation that shares the Lloyd loop, the data layout, the compiler and the flags: first-k, uniform random, K-means++ and canonical K-means|| with its weighted reduction. Each rule runs on eleven instances with 40 seeds and matched random streams, 1,760 timed runs, plus a 240-run scaling study and an 800-run ablation. The answer depends on dimension. On MNIST (10,000 points, 784 dimensions, k = 10) uniform random seeding reached a median inertia 1.06% below K-means++ (5,666,791 against 5,731,762; Holm-corrected p = 7.5e-8) and missed the best basin in 2.5% of runs against 70%. On the four-centre synthetic sets of the original study, K-means++ cut the failure rate from 60% to 15% at n = 1,000 and from 52.5% to 30% at n = 10,000. On the two mid-dimensional real sets the seeded rules were statistically indistinguishable. Median-only reporting at ten repetitions cannot see any of this; the failure rate can.
 
 # 1 Introduction
 
@@ -22,7 +22,7 @@ This paper measures which effect dominates, under conditions where the measureme
 Contributions:
 
 - A single implementation in which four seeding rules share one Lloyd loop, one data layout, one compiler and one flag set, with matched random streams, so that a difference in the result is a difference in the seeding rule and nothing else.
-- A measurement design built on failure rates and upper quartiles rather than medians alone, with 40 seeds per cell and Wilcoxon signed-rank tests Holm-corrected over all 48 pairwise comparisons.
+- A measurement design built on failure rates and upper quartiles rather than medians alone, with 40 seeds per cell and Wilcoxon signed-rank tests Holm-corrected over all 66 pairwise comparisons.
 - A reproduction of the original study's synthetic table to three significant figures, and the identification of the generator parameter that the original text left ambiguous.
 - A reversal: on MNIST, uniform random seeding is significantly better than K-means++, in the median and in the tail.
 - A log-log scaling study against the O(n k d I) bound, an ablation over the K-means++ greedy trials and the K-means|| oversampling factor and round count, and an instance-level account of where each rule fails.
@@ -54,5 +54,5 @@ Correctness is established before any timing is trusted. On a 6-point 1-D instan
 
 **Design.** Every rule runs on every instance with seeds 0 to 39, after a warm-up run per cell that is discarded, in a fresh process per run. Time covers seeding and Lloyd only; data loading is excluded. Peak RSS is the process high-water mark.
 
-**Statistics.** For each instance and rule we report the median, Q1, Q3, IQR, the fraction of runs within 1% of the best objective found on that instance, and the failure rate, which is the complement of that fraction. Pairwise comparisons use the Wilcoxon signed-rank test [wilcoxon1945] on the 40 matched pairs, Holm-corrected [holm1979] within each instance's family of six comparisons and again across all 48 comparisons at once; we report the stricter of the two.
+**Statistics.** For each instance and rule we report the median, Q1, Q3, IQR, the fraction of runs within 1% of the best objective found on that instance, and the failure rate, which is the complement of that fraction. Pairwise comparisons use the Wilcoxon signed-rank test [wilcoxon1945] on the 40 matched pairs, Holm-corrected [holm1979] within each instance's family of six comparisons and again across all 66 comparisons at once; we report the stricter of the two.
 

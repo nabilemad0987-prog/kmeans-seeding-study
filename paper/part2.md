@@ -2,7 +2,7 @@
 
 Table 1 gives the median inertia over 40 matched seeds for every instance and rule; Table 2 gives the failure rate, the fraction of runs more than 1% above the best objective found on that instance.
 
-| instance | n | d | k | First-k | Random | K-means++ | K-means|| |
+| instance | n | d | k | First-k | Random | K-means++ | K-means\|\| |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | iris | 150 | 4 | 3 | 141.2 | 141.2 | 141.2 | 142.1 |
 | blobs4_1000 | 1000 | 4 | 4 | 644.5 | 644.5 | 172.0 | 172.0 |
@@ -18,7 +18,7 @@ Table 1 gives the median inertia over 40 matched seeds for every instance and ru
 
 *Table 1. Median final inertia over 40 matched seeds. Lower is better; the instances marked `blobs3_*` are the three-centre control, not the original study's sets.*
 
-| instance | First-k | Random | K-means++ | K-means|| |
+| instance | First-k | Random | K-means++ | K-means\|\| |
 | --- | --- | --- | --- | --- |
 | iris | 0.000 | 0.250 | 0.125 | 0.225 |
 | blobs4_1000 | 1.000 | 0.600 | 0.150 | 0.125 |
@@ -34,61 +34,65 @@ Table 1 gives the median inertia over 40 matched seeds for every instance and ru
 
 *Table 2. Failure rate: the fraction of the 40 runs that ended more than 1% above the best objective found on that instance.*
 
+Figure 1 shows the same objective values as Table 1, as a multiple of the best run on each instance, so that the eleven instances can be compared on one scale.
+
 Three things are visible before any test is run. On the four-centre synthetic sets the rules separate by a factor of 3.7 at n = 1,000 (644.5 against 172.0) and 5.5 at n = 10,000 (10,181.6 against 1,850.3). On the three-centre control they do not separate at all: every rule reaches 159.4, 713.2 and 3,192.0, which is exactly the optimum of those instances. And on MNIST the ordering reverses: uniform random seeding has the lowest median of the four.
 
-The failure rates are where the design earns its keep. On `blobs4_1000`, random seeding missed the best basin in 60% of its 40 runs, K-means++ in 15% and K-means|| in 12.5%. On `blobs4_10000` the figures are 52.5%, 30% and 17.5%. On MNIST they are 2.5% for random, 70% for K-means++ and 25% for K-means||. A study that reports medians at ten repetitions sees the first of these only as a wide IQR, and sees none of the MNIST reversal at all.
+Figure 2 shows the failure rates that Table 2 reports, side by side across all eleven instances. This is where the design earns its keep. On `blobs4_1000`, random seeding missed the best basin in 60% of its 40 runs, K-means++ in 15% and K-means|| in 12.5%. On `blobs4_10000` the figures are 52.5%, 30% and 17.5%. On MNIST they are 2.5% for random, 70% for K-means++ and 25% for K-means||. A study that reports medians at ten repetitions sees the first of these only as a wide IQR, and sees none of the MNIST reversal at all.
 
-![Final objective over 40 matched seeds, relative to the best run on each instance. Triangles mark runs above 1.12; the maximum is printed in each panel.](figures/fig1_objective_relative.png){width=100%}
+![**Figure 1.** Final inertia over 40 matched seeds, plotted as a multiple of the best run on that instance (dimensionless; 1.00 is the best objective found). Boxes span the interquartile range with the median line, triangles mark runs above 1.12 and the maximum is printed in each panel. **Takeaway:** on the three-centre control every rule sits on 1.00, on the four-centre sets the rules separate by up to 5.5x, and on MNIST the ordering of the rules reverses.](figures/fig1_objective_relative.png){width=16cm}
 
-![Failure rate by strategy and instance.](figures/fig2_failure_rate.png){width=85%}
+![**Figure 2.** Failure rate per instance and rule: the fraction of the 40 runs that ended more than 1% above the best objective found on that instance (0 to 1, dimensionless). **Takeaway:** random seeding fails on 45-60% of runs on the four-centre sets, where K-means++ fails on 15-30%; on MNIST the order reverses, with 2.5% for random against 70% for K-means++.](figures/fig2_failure_rate.png){width=12.5cm}
 
 # 7 Analysis
 
-**Significance.** Table 3 lists every comparison that survives Holm correction at the 5% level across all 48 tests. On the four-centre sets the distance-aware rules beat uniform random seeding: at n = 1,000 by 122.7 inertia (p = 0.010) and 472.5 against K-means|| (p = 0.0037), at n = 10,000 by a median of 2,576.4 against K-means++ (p = 0.0335, table row) and at n = 5,000 against K-means|| (p = 0.0114). First-k is significantly the worst rule on every synthetic set and on both mid-dimensional real sets.
+**Significance.** Table 3 lists the 20 comparisons that survive the stricter correction, Holm applied across all 66 tests at once; 30 survive correction within their own instance. On the four-centre sets the distance-aware rules beat uniform random seeding, but not uniformly: at n = 1,000 both beat it (by 122.7 against K-means++, p = 0.010, and 472.5 against K-means||, p = 0.0036), while at n = 5,000 and n = 10,000 only K-means|| still does (p = 0.011 and p = 0.046) and K-means++ is tied with random in the median. first-k is significantly worse than both distance-aware rules on every synthetic set (p between 1.9e-7 and 2.6e-8), which is what a naive baseline should look like. Two results run against the expected ordering and are worth stating plainly. On Iris the naive first-k rule is significantly better than uniform random seeding (by 0.067, p = 0.008) and than K-means|| (by 0.96, p = 3.4e-4), because the first three points of a shuffled file already land in three different species. And on MNIST only three of the six comparisons survive: random beats K-means++ (by 60,759, p = 7.5e-8), K-means++ beats K-means|| (by 38,704, p = 0.020), and first-k beats random (p = 3.0e-9) - random seeding is the best rule on this instance, and the two distance-aware rules are ordered against it.
 
-| instance | comparison | median difference | p (Holm over all 48) |
+| instance | comparison | median difference | p (Holm over all 66) |
 | --- | --- | --- | --- |
 | iris | First-k vs Random | -0.06671 | 0.00832 |
-| iris | First-k vs K-means|| | -0.9565 | 0.000341 |
+| iris | First-k vs K-means\|\| | -0.9565 | 0.000341 |
 | blobs4_1000 | First-k vs K-means++ | 472.5 | 8.01e-07 |
-| blobs4_1000 | First-k vs K-means|| | 472.5 | 2.04e-07 |
+| blobs4_1000 | First-k vs K-means\|\| | 472.5 | 2.04e-07 |
 | blobs4_1000 | Random vs K-means++ | 122.7 | 0.0102 |
-| blobs4_1000 | Random vs K-means|| | 472.5 | 0.00365 |
+| blobs4_1000 | Random vs K-means\|\| | 472.5 | 0.00365 |
 | blobs4_5000 | First-k vs Random | 3,695.7 | 2.36e-06 |
 | blobs4_5000 | First-k vs K-means++ | 3,695.7 | 1.12e-07 |
-| blobs4_5000 | First-k vs K-means|| | 3,695.7 | 2.63e-08 |
-| blobs4_5000 | Random vs K-means|| | 0 | 0.0114 |
+| blobs4_5000 | First-k vs K-means\|\| | 3,695.7 | 2.63e-08 |
+| blobs4_5000 | Random vs K-means\|\| | 0 | 0.0114 |
 | blobs4_10000 | First-k vs Random | 5,754.9 | 3.02e-06 |
 | blobs4_10000 | First-k vs K-means++ | 8,331.2 | 7.7e-07 |
-| blobs4_10000 | First-k vs K-means|| | 8,331.2 | 1.92e-07 |
-| blobs4_10000 | Random vs K-means|| | 2.76 | 0.0458 |
+| blobs4_10000 | First-k vs K-means\|\| | 8,331.2 | 1.92e-07 |
+| blobs4_10000 | Random vs K-means\|\| | 2.76 | 0.0458 |
 | optdigits | First-k vs K-means++ | 1,079.3 | 0.00491 |
 | segmentation | First-k vs K-means++ | 1,113.7 | 0.000417 |
-| segmentation | First-k vs K-means|| | 1,058.3 | 0.000527 |
+| segmentation | First-k vs K-means\|\| | 1,058.3 | 0.000527 |
 | mnist | First-k vs Random | 45,254.8 | 3e-09 |
 | mnist | Random vs K-means++ | -60,759.3 | 7.45e-08 |
-| mnist | K-means++ vs K-means|| | 38,704.3 | 0.0205 |
+| mnist | K-means++ vs K-means\|\| | 38,704.3 | 0.0205 |
 
-*Table 3. Every comparison that survives Holm correction across all 48 tests at the 5% level.*
+*Table 3. The comparisons that survive Holm correction across all 66 tests at the 5% level.*
 
-**The reversal on MNIST.** In 784 dimensions the D^2 rule keeps choosing points that are far from everything already chosen, and in this data those points are atypical digits: a sparse, faint or unusually slanted image is far from every centre and is therefore likely to be selected as one. A centre placed on an outlier attracts a small cluster and leaves the mass of the data to the remaining k-1 centres. Uniform random seeding draws from the same distribution as the data and cannot make that mistake. The consequence is measured, not asserted: a median 1.06% lower and a failure rate twenty-eight times smaller (2.5% against 70%), with Holm-corrected p = 5.8e-9 over 40 matched pairs. K-means|| sits between the two (5,691,673; failure rate 25%), which is consistent with the mechanism: its oversampling rounds sample many points and its weighted reduction then re-clusters them, which damps the outlier effect without removing it.
+**The reversal on MNIST.** In 784 dimensions the D^2 rule keeps choosing points that are far from everything already chosen, and in this data those points are atypical digits: a sparse, faint or unusually slanted image is far from every centre and is therefore likely to be selected as one. A centre placed on an outlier attracts a small cluster and leaves the mass of the data to the remaining k-1 centres. Uniform random seeding draws from the same distribution as the data and cannot make that mistake. The consequence is measured, not asserted: a median 1.06% lower and a failure rate twenty-eight times smaller (2.5% against 70%), with Holm-corrected p = 7.5e-8 over 40 matched pairs. K-means|| sits between the two (5,691,673; failure rate 25%), which is consistent with the mechanism: its oversampling rounds sample many points and its weighted reduction then re-clusters them, which damps the outlier effect without removing it.
 
-**Where the rules do not separate.** On optdigits and segmentation the three seeded rules are statistically indistinguishable (smallest p = 0.11 after Holm), while first-k is significantly worse than all three on both (p = 5.7e-4 and 4.5e-5). On Iris and Wine nothing separates the seeded rules either; on Iris the differences that do exist are in the third decimal place of a 141-unit objective, which is the regime in which the original study's ten-run design could only have produced a negative result.
+**Where the rules do not separate.** On optdigits and segmentation the three seeded rules are statistically indistinguishable: every Holm-adjusted p-value among them is 1. first-k is significantly worse than K-means++ on both sets (p = 0.0049 and 4.2e-4) and than K-means|| on segmentation (p = 5.3e-4), but it is not significantly worse than uniform random seeding on either, which is itself a caution against treating first-k as a straw man. On Iris and Wine nothing separates the seeded rules either; on Iris the differences that do exist are in the third decimal place of a 141-unit objective, which is the regime in which the original study's ten-run design could only have produced a negative result.
 
-**Scaling.** Table 4 fits log time against log n on the 4-D sets from n = 1,000 to 40,000, ten seeds per size. The theoretical slope for one Lloyd run is 1, because the cost is O(n k d I) with k, d and I fixed. K-means++ gives 1.018 +/- 0.057 with R^2 = 0.988, random 1.077 +/- 0.102, K-means|| 1.076 +/- 0.009. First-k's slope is 1.508, not because its per-iteration cost grows faster but because its iteration count does: bad centres mean more iterations before convergence, which is itself a result worth reporting.
+**Scaling.** Figure 3 plots the same measurements that Table 4 fits, and the fit is read off it directly. Table 4 fits log time against log n on the 4-D sets from n = 1,000 to 40,000, ten seeds per size. The theoretical slope for one Lloyd run is 1, because the cost is O(n k d I) with k, d and I fixed. K-means++ gives 1.016 +/- 0.056 with R^2 = 0.988, random 1.061 +/- 0.111, K-means|| 1.071 +/- 0.009. First-k's slope is 1.508, not because its per-iteration cost grows faster but because its iteration count does: bad centres mean more iterations before convergence, which is itself a result worth reporting.
 
 | rule | log-log slope | s.e. | R^2 | ns per (point x centre x dim x iteration) |
 | --- | --- | --- | --- | --- |
 | First-k | 1.508 | 0.157 | 0.9582 | 1.67 |
 | Random | 1.061 | 0.111 | 0.9582 | 1.86 |
 | K-means++ | 1.016 | 0.056 | 0.9881 | 3.28 |
-| K-means|| | 1.071 | 0.009 | 0.9997 | 29.66 |
+| K-means\|\| | 1.071 | 0.009 | 0.9997 | 29.66 |
 
 *Table 4. Log-log slope of median wall-clock against n, and the machine-normalised cost per unit of work.*
 
-![Wall-clock against n on log-log axes, with the theoretical slope-1 reference.](figures/fig3_scaling_loglog.png){width=75%}
+![**Figure 3.** Median wall-clock per run against n, both axes logarithmic (milliseconds against points), for the four rules on 4-D blobs at k = 3, ten seeds per size; the dashed line is the theoretical slope of 1 for an O(n k d I) run. **Takeaway:** the three seeded rules follow the bound with fitted slopes of 1.02 to 1.07, while first-k reaches 1.51 because its iteration count grows with n.](figures/fig3_scaling_loglog.png){width=13cm}
 
-**Ablation.** Varying the K-means++ greedy trials over 1, 2, 4 and 8, and the K-means|| oversampling factor over l = 1k, 2k, 4k with 2 and 6 rounds, moves the median by at most 0.4% on four instances, while cost rises by 1.4x for eight trials and by up to 8x for l = 4k with six rounds. Only on optdigits does trials = 8 help at all, and not enough to survive correction. The cheap setting is the right one.
+**Ablation.** Figure 4 plots the ablation, and Table 5 in the repository (`results/tables/table3_ablation.csv`) carries the numbers behind it. Varying the K-means++ greedy trials over 1, 2, 4 and 8, and the K-means|| oversampling factor over l = 1k, 2k, 4k with 2 and 6 rounds, moves the median by at most 1.5% on optdigits and by under 0.7% on the other three instances, while cost rises by 1.4x for eight trials and by up to 8x for l = 4k with six rounds. Only on optdigits does trials = 8 help at all, and not enough to survive correction. The cheap setting is the right one.
+
+![**Figure 4.** Ablation, plotted as median inertia relative to the best setting (dimensionless; 1.00 is the best median in that family): K-means++ greedy trials 1, 2, 4 and 8 on the left, and K-means|| oversampling factor l = 1k, 2k, 4k crossed with 2 and 6 rounds on the right, on four instances with 20 seeds per setting. **Takeaway:** no setting moves the median by more than 1.5% (and only optdigits moves at all), while wall-clock rises by 1.4x for eight trials and by up to 8x for l = 4k with six rounds, so the cheapest setting is the right one.](figures/fig4_ablation.png){width=15cm}
 
 **Instance-level cases.** Three concrete failures, each read off the per-run records. (i) `blobs4_1000`, seed 1, random seeding: 1,951.7 against a best of 172.0, 11.3x worse, because the three sampled points fell inside two of the four clusters and left two centres to split one cluster between them. (ii) `blobs4_5000`, seed 11, random seeding: 7,731.9 against 713.2, 10.8x worse, the same failure mode at larger n. (iii) MNIST, seed 24, K-means++: 5,913,000 against 5,655,164, 4.4% worse, with two of the ten centres on sparse outlier images and 900 points stranded in them. In each case the mechanism is visible in the cluster sizes, not only in the objective.
 
