@@ -172,14 +172,55 @@ w("The control matters: at three centres and k = 3 the same code produces 159.4 
   "none of which matches the draft. That is how the mismatch was found, and it is the one change "
   "that had to be made before his table could be reproduced.")
 w("")
+t7 = pd.read_csv(os.path.join(ROOT, "results", "tables", "table7_sklearn.csv"))
+t6 = pd.read_csv(os.path.join(ROOT, "results", "tables", "table6_tuning.csv"))
+w("## Library baseline: scikit-learn's KMeans, timed on the same instances and seeds")
+w("")
+w("`scripts/sklearn_baseline.py` runs scikit-learn's `KMeans` with `n_init=1`, "
+  "`max_iter=300`, `tol=1e-4`, one thread, and one discarded warm-up fit per "
+  "(instance, rule), on the same 40 seeds; 880 fits. It is not a like-for-like "
+  "timing comparison: two languages, two convergence rules, two code paths.")
+w("")
+w("| instance | rule | ours (median) | library (median) | relative gap | ours ms | library ms | ratio |")
+w("| --- | --- | --- | --- | --- | --- | --- | --- |")
+for _, r in t7.iterrows():
+    w(f"| {r.instance} | {NAMES[r.rule]} | {r.ours_median:,.1f} | {r.sk_median:,.1f} | "
+      f"{100 * r.gap:+.2f}% | {r.ours_ms:.2f} | {r.sk_ms:.2f} | {r.speed:.2f}x |")
+w("")
+agree = int((t7.gap.abs() <= 0.005).sum())
+w(f"The medians agree to within 0.5% on {agree} of {len(t7)} instance-rule pairs. "
+  "The exceptions are the two small synthetic sets under random seeding, where 40 seeds of a "
+  "high-variance rule consume different streams and therefore compare different draws, and MNIST "
+  "under K-means++ (1.1%), where the library takes four greedy trials per centre and this "
+  "implementation takes one. The library is slower on every instance.")
+w("")
+w("## Parameter tuning, chosen on four instances and reported on the other seven")
+w("")
+w("`scripts/tuning.py` picks the K-means++ trial count and the K-means|| oversampling factor and "
+  "round count on the training set (iris, blobs4_10000, wine, optdigits) and evaluates them on the "
+  "held-out set, 40 seeds, 1,120 runs. The training set alone chose 8 trials and l = k with 2 rounds.")
+w("")
+w("| held-out instance | rule | default | tuned | median default | median tuned | failure default | failure tuned | p |")
+w("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+for _, r in t6.iterrows():
+    w(f"| {r.instance} | {NAMES[r.strategy]} | {r.default} | {r.tuned} | {r.median_default:,.1f} | "
+      f"{r.median_tuned:,.1f} | {100 * r.fail_default:.1f}% | {100 * r.fail_tuned:.1f}% | {r.wilcoxon_p:.3g} |")
+w("")
+w("Eight trials transfers: the failure rate reaches zero on all six held-out synthetic sets, the "
+  "MNIST median falls from 5,731,762 to 5,666,237 with the failure rate from 70% to 2.5%, and the "
+  "cost is 1.4x to 1.6x the seeding time. The K-means|| setting is a cost result: the medians barely "
+  "move while MNIST run time falls by 44% and blobs3_10000 by 79%.")
+w("")
 w("## What this run does and does not settle")
 w("")
 w("Settled: the harness runs, the correctness tests pass, the paired design is in place, "
-  "the tail statistics are reported, and the library cross-check agrees to within 0.5% in the "
-  "median on every instance tested.")
+  "the tail statistics are reported, the library baseline agrees to within 0.5% in the median "
+  "on 19 of 22 instance-rule pairs, and the tuned settings were chosen on a training set and "
+  "reported on held-out instances.")
 w("")
 w("Not settled: a parallel implementation (not attempted), timings on more than one machine, "
-  "and any claim about strategies beyond the four implemented here.")
+  "settings outside the tuning grid, and any claim about strategies beyond the four implemented "
+  "here.")
 w("")
 open(os.path.join(ROOT, "results", "RESULTS.md"), "w").write("\n".join(L) + "\n")
 print("wrote results/RESULTS.md")

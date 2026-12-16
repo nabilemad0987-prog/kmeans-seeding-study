@@ -191,9 +191,63 @@ With four centres and k = 4 the reproduction is essentially exact: 171.995 -> 17
 
 The control matters: at three centres and k = 3 the same code produces 159.4 / 713.2 / 3,192, none of which matches the draft. That is how the mismatch was found, and it is the one change that had to be made before his table could be reproduced.
 
+## Library baseline: scikit-learn's KMeans, timed on the same instances and seeds
+
+`scripts/sklearn_baseline.py` runs scikit-learn's `KMeans` with `n_init=1`, `max_iter=300`, `tol=1e-4`, one thread, and one discarded warm-up fit per (instance, rule), on the same 40 seeds; 880 fits. It is not a like-for-like timing comparison: two languages, two convergence rules, two code paths.
+
+| instance | rule | ours (median) | library (median) | relative gap | ours ms | library ms | ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| iris | Random | 141.2 | 141.2 | +0.00% | 0.02 | 0.81 | 42.14x |
+| iris | K-means++ | 141.2 | 141.2 | +0.05% | 0.03 | 1.06 | 41.87x |
+| blobs4_1000 | Random | 644.5 | 408.2 | -36.66% | 0.16 | 0.92 | 5.87x |
+| blobs4_1000 | K-means++ | 172.0 | 172.0 | +0.00% | 0.10 | 1.36 | 13.20x |
+| blobs4_5000 | Random | 750.8 | 3,166.8 | +321.77% | 0.74 | 2.14 | 2.90x |
+| blobs4_5000 | K-means++ | 750.8 | 750.8 | +0.00% | 0.50 | 2.30 | 4.60x |
+| blobs4_10000 | Random | 4,426.7 | 4,427.8 | +0.03% | 1.73 | 3.12 | 1.81x |
+| blobs4_10000 | K-means++ | 1,850.3 | 1,850.3 | +0.00% | 1.39 | 3.70 | 2.67x |
+| blobs3_1000 | Random | 159.4 | 159.4 | +0.00% | 0.07 | 0.82 | 12.26x |
+| blobs3_1000 | K-means++ | 159.4 | 159.4 | +0.00% | 0.08 | 1.20 | 14.98x |
+| blobs3_5000 | Random | 713.2 | 713.2 | +0.00% | 0.36 | 1.68 | 4.67x |
+| blobs3_5000 | K-means++ | 713.2 | 713.2 | +0.00% | 0.39 | 2.08 | 5.32x |
+| blobs3_10000 | Random | 3,192.0 | 3,192.0 | +0.00% | 0.98 | 2.80 | 2.85x |
+| blobs3_10000 | K-means++ | 3,192.0 | 3,192.0 | +0.00% | 1.08 | 3.46 | 3.21x |
+| wine | Random | 1,280.0 | 1,278.3 | -0.13% | 0.04 | 0.81 | 20.28x |
+| wine | K-means++ | 1,280.0 | 1,279.7 | -0.02% | 0.05 | 1.15 | 24.94x |
+| optdigits | Random | 154,823.0 | 154,954.2 | +0.08% | 10.49 | 18.12 | 1.73x |
+| optdigits | K-means++ | 154,503.1 | 154,312.0 | -0.12% | 14.07 | 19.74 | 1.40x |
+| segmentation | Random | 14,107.0 | 14,154.8 | +0.34% | 2.23 | 3.14 | 1.41x |
+| segmentation | K-means++ | 13,661.1 | 13,673.6 | +0.09% | 2.17 | 4.00 | 1.84x |
+| mnist | Random | 5,666,791.4 | 5,666,696.7 | -0.00% | 781.87 | 1063.76 | 1.36x |
+| mnist | K-means++ | 5,731,761.8 | 5,667,410.9 | -1.12% | 978.44 | 1063.17 | 1.09x |
+
+The medians agree to within 0.5% on 19 of 22 instance-rule pairs. The exceptions are the two small synthetic sets under random seeding, where 40 seeds of a high-variance rule consume different streams and therefore compare different draws, and MNIST under K-means++ (1.1%), where the library takes four greedy trials per centre and this implementation takes one. The library is slower on every instance.
+
+## Parameter tuning, chosen on four instances and reported on the other seven
+
+`scripts/tuning.py` picks the K-means++ trial count and the K-means|| oversampling factor and round count on the training set (iris, blobs4_10000, wine, optdigits) and evaluates them on the held-out set, 40 seeds, 1,120 runs. The training set alone chose 8 trials and l = k with 2 rounds.
+
+| held-out instance | rule | default | tuned | median default | median tuned | failure default | failure tuned | p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| blobs4_1000 | K-means++ | trials=1 | trials=8 | 172.0 | 172.0 | 15.0% | 0.0% | 0.0273 |
+| blobs4_1000 | K-means|| | l=2k, canonical rounds | l=1k, rounds=2 | 172.0 | 172.0 | 12.5% | 7.5% | 1 |
+| blobs4_5000 | K-means++ | trials=1 | trials=8 | 750.8 | 750.8 | 12.5% | 0.0% | 0.0431 |
+| blobs4_5000 | K-means|| | l=2k, canonical rounds | l=1k, rounds=2 | 750.8 | 750.8 | 2.5% | 10.0% | 0.345 |
+| blobs3_1000 | K-means++ | trials=1 | trials=8 | 159.4 | 159.4 | 7.5% | 0.0% | 0.109 |
+| blobs3_1000 | K-means|| | l=2k, canonical rounds | l=1k, rounds=2 | 159.4 | 159.4 | 7.5% | 2.5% | 0.465 |
+| blobs3_5000 | K-means++ | trials=1 | trials=8 | 713.2 | 713.2 | 5.0% | 0.0% | 0.157 |
+| blobs3_5000 | K-means|| | l=2k, canonical rounds | l=1k, rounds=2 | 713.2 | 713.2 | 2.5% | 2.5% | 1 |
+| blobs3_10000 | K-means++ | trials=1 | trials=8 | 3,192.0 | 3,192.0 | 10.0% | 0.0% | 0.0588 |
+| blobs3_10000 | K-means|| | l=2k, canonical rounds | l=1k, rounds=2 | 3,192.0 | 3,192.0 | 2.5% | 10.0% | 0.0679 |
+| segmentation | K-means++ | trials=1 | trials=8 | 13,661.1 | 13,272.2 | 67.5% | 60.0% | 0.183 |
+| segmentation | K-means|| | l=2k, canonical rounds | l=1k, rounds=2 | 13,716.4 | 13,797.6 | 77.5% | 72.5% | 0.567 |
+| mnist | K-means++ | trials=1 | trials=8 | 5,731,761.8 | 5,666,236.6 | 70.0% | 2.5% | 2.49e-10 |
+| mnist | K-means|| | l=2k, canonical rounds | l=1k, rounds=2 | 5,691,672.8 | 5,666,554.7 | 25.0% | 10.0% | 0.00369 |
+
+Eight trials transfers: the failure rate reaches zero on all six held-out synthetic sets, the MNIST median falls from 5,731,762 to 5,666,237 with the failure rate from 70% to 2.5%, and the cost is 1.4x to 1.6x the seeding time. The K-means|| setting is a cost result: the medians barely move while MNIST run time falls by 44% and blobs3_10000 by 79%.
+
 ## What this run does and does not settle
 
-Settled: the harness runs, the correctness tests pass, the paired design is in place, the tail statistics are reported, and the library cross-check agrees to within 0.5% in the median on every instance tested.
+Settled: the harness runs, the correctness tests pass, the paired design is in place, the tail statistics are reported, the library baseline agrees to within 0.5% in the median on 19 of 22 instance-rule pairs, and the tuned settings were chosen on a training set and reported on held-out instances.
 
-Not settled: a parallel implementation (not attempted), timings on more than one machine, and any claim about strategies beyond the four implemented here.
+Not settled: a parallel implementation (not attempted), timings on more than one machine, settings outside the tuning grid, and any claim about strategies beyond the four implemented here.
 

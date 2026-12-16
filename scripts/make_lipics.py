@@ -11,7 +11,8 @@ OUT = os.path.join(OUTDIR, "kmeans_lipics.tex")
 
 CITES = {"arthur2007", "bahmani2012", "bachem2016", "celebi2013", "fisher1936",
          "franti2019", "holm1979", "kanungo2002", "lecun1998", "lloyd1982",
-         "macqueen1967", "ostrovsky2013", "sculley2010", "wilcoxon1945"}
+         "macqueen1967", "ostrovsky2013", "sculley2010", "wilcoxon1945",
+         "pedregosa2011"}
 
 SPECIAL = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\[[a-z]+\d{4}\]|D\(x\)\^2|D\^2|R\^2|"
                      r"O\([^)]*\)|\+/-|1e-\d|\bpsi\b|\bphi\(C\)|K-means\\?\|\\?\|)")
@@ -103,7 +104,10 @@ def make_table(lines, caption, number):
     for r in rows:
         body.append(" & ".join(conv(c) for c in r) + " \\\\")
     lab = "tab:%d" % number
-    return ("\\begin{table}[t]\n\\centering\n\\small\n"
+    # wide tables need a smaller face and tighter columns to stay inside the text block
+    size = "\\footnotesize" if ncol >= 5 else "\\small"
+    tighten = "\\setlength{\\tabcolsep}{4pt}\n" if ncol >= 5 else ""
+    return ("\\begin{table}[t]\n\\centering\n" + size + "\n" + tighten +
             "\\begin{tabular}{%s}\n\\toprule\n%s \\\\\n\\midrule\n%s\n\\bottomrule\n"
             "\\end{tabular}\n\\caption{%s}\n\\label{%s}\n\\end{table}\n"
             % (spec, " & ".join(conv(h) for h in header), "\n".join(body), caption, lab))

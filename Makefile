@@ -4,7 +4,7 @@ CXX      ?= g++
 CXXFLAGS ?= -O3 -std=c++17 -march=native -Wall -Wextra
 PYTHON   ?= python3
 
-all: bin_kmeans data tests main scaling ablation analyze
+all: bin_kmeans data tests main scaling ablation baseline tuning analyze
 
 bin_kmeans: src/kmeans.cpp
 	$(CXX) $(CXXFLAGS) -o $@ $<
@@ -24,6 +24,14 @@ scaling: bin_kmeans data
 ablation: bin_kmeans data
 	$(PYTHON) scripts/run_all.py ablation
 
+baseline: bin_kmeans data
+	$(PYTHON) scripts/sklearn_baseline.py
+	$(PYTHON) scripts/analyze_baseline.py
+
+tuning: bin_kmeans data
+	$(PYTHON) scripts/tuning.py runs
+	$(PYTHON) scripts/tuning.py analyze
+
 analyze:
 	$(PYTHON) scripts/analyze.py
 
@@ -35,4 +43,4 @@ clean:
 	rm -f bin_kmeans
 	rm -rf results/tables results/figures results/*.csv
 
-.PHONY: all quick tests main scaling ablation analyze clean
+.PHONY: all quick tests main scaling ablation baseline tuning analyze clean

@@ -86,6 +86,14 @@ Rafail Ostrovsky, Yuval Rabani, Leonard~J. Schulman, and Chaitanya Swamy.
 \newblock \href {https://doi.org/10.1145/2395116.2395117}
   {\path{doi:10.1145/2395116.2395117}}.
 
+\bibitem{pedregosa2011}
+Fabian Pedregosa, Ga{\"e}l Varoquaux, Alexandre Gramfort, Vincent Michel,
+  Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron
+  Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau,
+  Matthieu Brucher, Matthieu Perrot, and {\'E}douard Duchesnay.
+\newblock Scikit-learn: Machine learning in {P}ython.
+\newblock {\em Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
 \bibitem{sculley2010}
 David Sculley.
 \newblock Web-scale k-means clustering.

@@ -21,19 +21,21 @@ FIG = os.path.join(ROOT, "deck", "hires")
 OUT = os.path.join(ROOT, "deck", "KMeans_Seeding_Deck.pptx")
 
 # ------------------------------------------------------------------ palette
-DARK = RGBColor(0x0F, 0x1A, 0x24)
-DARK_PANEL = RGBColor(0x18, 0x27, 0x34)
-PAPER = RGBColor(0xF8, 0xF6, 0xF1)
-INK = RGBColor(0x14, 0x1C, 0x24)
-SLATE = RGBColor(0x5C, 0x6A, 0x76)
-HAIR = RGBColor(0xD6, 0xD0, 0xC4)
-HAIR_DARK = RGBColor(0x2A, 0x3A, 0x48)
+DARK = RGBColor(0x0D, 0x11, 0x17)
+DARK_PANEL = RGBColor(0x16, 0x1C, 0x24)
+PAPER = RGBColor(0xFB, 0xF8, 0xF2)
+INK = RGBColor(0x0D, 0x11, 0x17)
+SLATE = RGBColor(0x55, 0x5D, 0x66)
+HAIR = RGBColor(0xDE, 0xD7, 0xC9)
+HAIR_DARK = RGBColor(0x2B, 0x31, 0x39)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-MIST = RGBColor(0xC3, 0xD0, 0xDA)      # secondary text on dark
-ACCENT = RGBColor(0xB0, 0x6E, 0x1B)    # ochre, on paper
-ACCENT_BRIGHT = RGBColor(0xE0, 0xA5, 0x46)  # same accent, on dark
-ALERT = RGBColor(0x8E, 0x35, 0x28)     # oxblood, the losing side only
-ALERT_BRIGHT = RGBColor(0xD8, 0x8B, 0x7A)
+MIST = RGBColor(0xBE, 0xC4, 0xCB)      # secondary text on dark
+ACCENT = RGBColor(0xE0, 0x40, 0x2A)    # ochre, on paper
+ACCENT_BRIGHT = RGBColor(0xFF, 0x5A, 0x3C)
+GHOST = RGBColor(0xEC, 0xE5, 0xD8)
+GHOST_DARK = RGBColor(0x1B, 0x21, 0x29)  # same accent, on dark
+ALERT = RGBColor(0x2C, 0x4A, 0x6E)     # oxblood, the losing side only
+ALERT_BRIGHT = RGBColor(0x7F, 0xA6, 0xCC)
 
 DBL = "\u2016"   # double vertical bar: one glyph, so the token never opens a gap
 
@@ -92,27 +94,31 @@ def text(s, x, y, w, h, body, size=16, font=BODY, bold=False, color=INK,
     return box
 
 
-def slide(dark=False):
+def slide(dark=False, idx=None):
     s = prs.slides.add_slide(BLANK)
     rect(s, 0, 0, W, H, DARK if dark else PAPER)
-    rect(s, 0, 0, W, 0.075, ACCENT_BRIGHT if dark else ACCENT)
+    if idx:
+        text(s, W - 3.35, H - 3.15, 3.1, 2.9, "%02d" % idx, size=185, font=DISPLAY, bold=True,
+             color=GHOST_DARK if dark else GHOST, align=PP_ALIGN.RIGHT)
+    rect(s, 0, 0, 0.30, H, ACCENT_BRIGHT if dark else ACCENT)
     return s
 
 
 def chrome(s, idx, section, dark=False):
-    """Footer hairline, progress bar, slide counter."""
+    """Solid top band with the section name, footer hairline, progress bar, counter."""
+    rect(s, 0.30, 0, W - 0.30, 0.46, ACCENT_BRIGHT if dark else INK)
+    text(s, M, 0.135, 7.6, 0.3, section, size=10.5, bold=True, spc=260, caps=True,
+         color=INK if dark else WHITE)
+    text(s, W - M - 1.7, 0.135, 1.7, 0.3, "%02d / %d" % (idx, TOTAL), size=10.5, bold=True,
+         color=INK if dark else WHITE, align=PP_ALIGN.RIGHT)
     y = 6.90
     rect(s, M, y, CW, 0.012, HAIR_DARK if dark else HAIR)
     rect(s, M, y - 0.009, CW * idx / TOTAL, 0.03, ACCENT_BRIGHT if dark else ACCENT)
-    text(s, M, 7.03, 7.0, 0.3, "Distance-aware seeding  ·  2,800 runs  ·  11 instances",
+    text(s, M, 7.03, 7.6, 0.3, "Distance-aware seeding  ·  4,800 runs  ·  11 instances",
          size=9.5, color=SLATE if not dark else RGBColor(0x77, 0x88, 0x96))
-    text(s, W - M - 1.6, 7.03, 1.6, 0.3, "%02d / %d" % (idx, TOTAL), size=10.5, bold=True,
-         color=ACCENT_BRIGHT if dark else ACCENT, align=PP_ALIGN.RIGHT)
 
 
-def head(s, kicker, statement, dark=False, size=40, y=0.88, h=1.45, w=11.0):
-    text(s, M, 0.52, 8.0, 0.3, kicker, size=11, bold=True, spc=220, caps=True,
-         color=ACCENT_BRIGHT if dark else ACCENT)
+def head(s, kicker, statement, dark=False, size=44, y=0.80, h=1.45, w=11.0):
     text(s, M, y, w, h, statement, size=size, font=DISPLAY, bold=True,
          color=WHITE if dark else INK, ls=1.02)
 
@@ -158,7 +164,7 @@ notes(s, "0:00-0:25  Open cold, no throat-clearing. One sentence: we asked wheth
          "right is the whole talk: at 784 dimensions the clever rule loses by about one percent of the objective.")
 
 # ================================================================== 2  question
-s = slide()
+s = slide(idx=2)
 chrome(s, 2, "The question")
 head(s, "The question", "")
 rect(s, M, 2.48, 0.055, 2.35, ACCENT)
@@ -175,7 +181,7 @@ notes(s, "0:25-0:55  State the question exactly as written, then the tension. A 
          "on an outlier rather than on a cluster.")
 
 # ================================================================== 3  answer (dark)
-s = slide(dark=True)
+s = slide(dark=True, idx=3)
 chrome(s, 3, "The answer", dark=True)
 head(s, "The answer", "The answer depends on dimension", dark=True, size=38)
 rect(s, 6.62, 2.70, 0.012, 2.30, HAIR_DARK)
@@ -194,7 +200,7 @@ notes(s, "0:55-1:40  The whole talk in one slide. On the left, at four dimension
          "often as uniform random. If the audience remembers one slide, this is it.")
 
 # ================================================================== 4  method
-s = slide()
+s = slide(idx=4)
 chrome(s, 4, "Method")
 head(s, "How it was measured", "One implementation, one measurement design", size=34)
 rect(s, M, 2.42, CW, 0.012, HAIR)
@@ -220,7 +226,7 @@ notes(s, "1:40-2:30  Two things matter here. Matched streams: seed i is the same
          "the pairs are comparable. And the failure rate, because that is the statistic the median hides.")
 
 # ================================================================== 5  the reversal
-s = slide()
+s = slide(idx=5)
 chrome(s, 5, "Results")
 head(s, "The reversal", "On MNIST, uniform random seeding wins")
 blocks = [("5,666,791", "uniform random", ACCENT), ("5,731,762", "K-means++", INK), ("5,691,673", "K-means||", INK)]
@@ -243,7 +249,7 @@ notes(s, "2:30-3:25  The headline. Say the three medians, then the failure rates
          "is far away.")
 
 # ================================================================== 6  figure 2
-s = slide()
+s = slide(idx=6)
 chrome(s, 6, "Results")
 head(s, "Failure rate", "The failure rate separates the rules.\nThe median does not.", size=34)
 pic_fit(s, "deck_fig2.png", W / 2, 2.35, 11.4, 4.30)
@@ -252,7 +258,7 @@ notes(s, "3:25-4:10  Point at the four bars that matter. Random seeding on the f
          "shorter, on the right they are taller.")
 
 # ================================================================== 7  synthetic win
-s = slide()
+s = slide(idx=7)
 chrome(s, 7, "Results")
 head(s, "Our own instances", "Where the distance-aware rules win", size=38)
 text(s, M, 2.30, 11.0, 0.3, "four generating centres, k = 4   ·   median inertia, 40 seeds   ·   failure rate in brackets",
@@ -281,7 +287,7 @@ notes(s, "4:10-5:00  The original story survives, with one correction: at the tw
          "60 percent down to 15 at the smallest size.")
 
 # ================================================================== 8  reproduction
-s = slide()
+s = slide(idx=8)
 chrome(s, 8, "Reproduction")
 head(s, "Why the earlier run disagreed", "Centres and k, not the seeding rule", size=38)
 text(s, M, 2.35, 5.3, 0.3, "four centres, k = 4", size=11, bold=True, spc=200, caps=True, color=ACCENT)
@@ -300,7 +306,7 @@ notes(s, "5:00-5:40  Be honest here: the first rerun used three centres and did 
          "is how the mismatch was found. With four centres it reproduces to three significant figures.")
 
 # ================================================================== 9  no separation
-s = slide()
+s = slide(idx=9)
 chrome(s, 9, "Results")
 head(s, "The null result", "Where the rules do not separate", size=38)
 text(s, M, 2.30, 11.0, 0.3, "median inertia, 40 seeds", size=12, italic=True, color=SLATE)
@@ -328,7 +334,7 @@ notes(s, "5:40-6:20  The null result that is still a result: in the sixties and 
          "is itself informative.")
 
 # ================================================================== 10 scaling
-s = slide()
+s = slide(idx=10)
 chrome(s, 10, "Scaling")
 head(s, "Scaling", "One Lloyd run follows the O(n k d I) bound", size=38)
 pic_fit(s, "deck_fig3.png", M + 3.85, 2.40, 7.70, 4.20)
@@ -346,21 +352,27 @@ notes(s, "6:20-7:00  The three seeded rules track the bound. first-k departs at 
          "inner-loop cost: bad centres mean more passes before convergence.")
 
 # ================================================================== 11 ablation
-s = slide()
+s = slide(idx=11)
 chrome(s, 11, "Ablation")
 head(s, "Ablation", "The cheap setting is the right setting", size=38)
-pic_fit(s, "deck_fig4.png", M + 4.65, 2.40, 9.30, 4.20)
+pic_fit(s, "deck_fig4.png", M + 4.65, 2.40, 9.30, 3.65)
 text(s, 10.30, 2.55, 2.3, 0.3, "at most", size=11, bold=True, spc=200, caps=True, color=ACCENT)
 text(s, 10.30, 2.90, 2.4, 0.6, "1.5%", size=34, font=DISPLAY, bold=True, color=ACCENT)
 text(s, 10.30, 3.55, 2.4, 0.5, "movement in the median", size=12, color=SLATE, ls=1.3)
 rect(s, 10.30, 4.25, 2.2, 0.012, HAIR)
 text(s, 10.30, 4.45, 2.4, 1.6, "greedy trials 1 \u2192 8\n+1.4\u00d7 cost\n\nl = 4k, 6 rounds\n+8\u00d7 cost",
      size=12.5, color=SLATE, ls=1.35)
-notes(s, "7:00-7:35  Neither knob buys anything: 1.5 percent at most, and only on optdigits. Cost rises 1.4 times to "
-         "8 times. Recommendation: leave both at their cheapest setting.")
+text(s, M, 6.22, 11.3, 0.5,
+     "Chosen on four instances and tested on the other seven, 8 greedy trials cut MNIST failures from 70% to 2.5% at "
+     "1.4\u00d7 the seeding cost; scikit-learn's KMeans agrees with our medians on 19 of 22 pairs and is slower everywhere.",
+     size=12, italic=True, color=SLATE, ls=1.3)
+notes(s, "7:00-7:45  Neither knob buys anything on its own: 1.5 percent at most, and only on optdigits, for up to 8 times "
+         "the cost. But the trial count is not worthless: chosen on four instances and tested on the other seven, eight "
+         "trials takes MNIST failures from 70 percent to 2.5. And scikit-learn, run on the same seeds, agrees with our "
+         "medians on 19 of 22 pairs, so this is not an artefact of our implementation.")
 
 # ================================================================== 12 failures
-s = slide()
+s = slide(idx=12)
 chrome(s, 12, "Failure cases")
 head(s, "Case studies", "Three failures, read off the records", size=38)
 items = [("blobs4_1000, seed 1, random", "1,951.7", "11.3\u00d7 worse than the best run. Three centres inside one true cluster: sizes 750, 112, 70, 68."),
@@ -378,7 +390,7 @@ notes(s, "7:35-8:25  Three runs, read off the records. The first two are random 
          "centre. The third is the MNIST mechanism caught in the act: four centres spent on seven images.")
 
 # ================================================================== 13 boundary
-s = slide()
+s = slide(idx=13)
 chrome(s, 13, "Limitations")
 head(s, "The boundary of the claim", "What this supports, and what it does not", size=38)
 text(s, M, 2.45, 5.3, 0.3, "what this supports", size=11, bold=True, spc=200, caps=True, color=ACCENT)
@@ -401,7 +413,7 @@ notes(s, "8:25-9:15  Say plainly what the evidence covers. The objectives, failu
          "high-dimensional set without testing it.")
 
 # ================================================================== 14 takeaways (dark)
-s = slide(dark=True)
+s = slide(dark=True, idx=14)
 chrome(s, 14, "Takeaways", dark=True)
 head(s, "Takeaways", "Three things to take away", dark=True, size=40)
 tk = [("1", "Distance-aware seeding is not uniformly better: it depends on dimension."),
