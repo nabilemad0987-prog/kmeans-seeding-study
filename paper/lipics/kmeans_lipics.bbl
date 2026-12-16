@@ -1,0 +1,103 @@
+\begin{thebibliography}{10}
+
+\bibitem{arthur2007}
+David Arthur and Sergei Vassilvitskii.
+\newblock k-means++: The advantages of careful seeding.
+\newblock In {\em Proceedings of the Eighteenth Annual ACM-SIAM Symposium on
+  Discrete Algorithms (SODA 2007)}, pages 1027--1035. SIAM, 2007.
+
+\bibitem{bachem2016}
+Olivier Bachem, Mario Lucic, Hamed Hassani, and Andreas Krause.
+\newblock Fast and provably good seedings for k-means.
+\newblock In {\em Advances in Neural Information Processing Systems 29 (NeurIPS
+  2016)}, pages 55--63, 2016.
+
+\bibitem{bahmani2012}
+Bahman Bahmani, Benjamin Moseley, Andrea Vattani, Ravi Kumar, and Sergei
+  Vassilvitskii.
+\newblock Scalable k-means++.
+\newblock {\em Proceedings of the VLDB Endowment}, 5(7):622--633, 2012.
+\newblock \href {https://doi.org/10.14778/2180912.2180915}
+  {\path{doi:10.14778/2180912.2180915}}.
+
+\bibitem{celebi2013}
+M.~Emre Celebi, Hassan~A. Kingravi, and Patricio~A. Vela.
+\newblock A comparative study of efficient initialization methods for the
+  k-means clustering algorithm.
+\newblock {\em Expert Systems with Applications}, 40(1):200--210, 2013.
+\newblock \href {https://doi.org/10.1016/j.eswa.2012.07.021}
+  {\path{doi:10.1016/j.eswa.2012.07.021}}.
+
+\bibitem{fisher1936}
+Ronald~A. Fisher.
+\newblock The use of multiple measurements in taxonomic problems.
+\newblock {\em Annals of Eugenics}, 7(2):179--188, 1936.
+\newblock \href {https://doi.org/10.1111/j.1469-1809.1936.tb02137.x}
+  {\path{doi:10.1111/j.1469-1809.1936.tb02137.x}}.
+
+\bibitem{franti2019}
+Pasi Fr{\"a}nti and Sami Sieranoja.
+\newblock How much can k-means be improved by using better initialization and
+  repeats?
+\newblock {\em Pattern Recognition}, 93:95--112, 2019.
+\newblock \href {https://doi.org/10.1016/j.patcog.2019.04.012}
+  {\path{doi:10.1016/j.patcog.2019.04.012}}.
+
+\bibitem{holm1979}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock {\em Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+
+\bibitem{kanungo2002}
+Tapas Kanungo, David~M. Mount, Nathan~S. Netanyahu, Christine~D. Piatko, Ruth
+  Silverman, and Angela~Y. Wu.
+\newblock A local search approximation algorithm for k-means clustering.
+\newblock In {\em Proceedings of the Eighteenth Annual Symposium on
+  Computational Geometry (SoCG 2002)}, pages 10--18. ACM, 2002.
+\newblock \href {https://doi.org/10.1145/513400.513402}
+  {\path{doi:10.1145/513400.513402}}.
+
+\bibitem{lecun1998}
+Yann LeCun, L{\'e}on Bottou, Yoshua Bengio, and Patrick Haffner.
+\newblock Gradient-based learning applied to document recognition.
+\newblock {\em Proceedings of the IEEE}, 86(11):2278--2324, 1998.
+\newblock \href {https://doi.org/10.1109/5.726791}
+  {\path{doi:10.1109/5.726791}}.
+
+\bibitem{lloyd1982}
+Stuart~P. Lloyd.
+\newblock Least squares quantization in {PCM}.
+\newblock {\em IEEE Transactions on Information Theory}, 28(2):129--137, 1982.
+\newblock \href {https://doi.org/10.1109/TIT.1982.1056489}
+  {\path{doi:10.1109/TIT.1982.1056489}}.
+
+\bibitem{macqueen1967}
+James MacQueen.
+\newblock Some methods for classification and analysis of multivariate
+  observations.
+\newblock In {\em Proceedings of the Fifth Berkeley Symposium on Mathematical
+  Statistics and Probability}, volume~1, pages 281--297. University of
+  California Press, 1967.
+
+\bibitem{ostrovsky2013}
+Rafail Ostrovsky, Yuval Rabani, Leonard~J. Schulman, and Chaitanya Swamy.
+\newblock The effectiveness of {Lloyd}-type methods for the k-means problem.
+\newblock {\em Journal of the ACM}, 59(6):28:1--28:22, 2013.
+\newblock \href {https://doi.org/10.1145/2395116.2395117}
+  {\path{doi:10.1145/2395116.2395117}}.
+
+\bibitem{sculley2010}
+David Sculley.
+\newblock Web-scale k-means clustering.
+\newblock In {\em Proceedings of the 19th International Conference on World
+  Wide Web (WWW 2010)}, pages 1177--1178. ACM, 2010.
+\newblock \href {https://doi.org/10.1145/1772690.1772862}
+  {\path{doi:10.1145/1772690.1772862}}.
+
+\bibitem{wilcoxon1945}
+Frank Wilcoxon.
+\newblock Individual comparisons by ranking methods.
+\newblock {\em Biometrics Bulletin}, 1(6):80--83, 1945.
+\newblock \href {https://doi.org/10.2307/3001968} {\path{doi:10.2307/3001968}}.
+
+\end{thebibliography}

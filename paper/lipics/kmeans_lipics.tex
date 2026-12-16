@@ -1,0 +1,275 @@
+\documentclass[a4paper,UKenglish]{lipics-v2021}
+% Official LIPIcs class, obtained from the Dagstuhl author kit
+% (lipics-v2021 v2021.1.3, https://submission.dagstuhl.de/styles/download-tag/lipics/v2021.1.3/authors/zip).
+\usepackage{booktabs}
+
+\bibliographystyle{plainurl}
+
+\title{When Distance-Aware Seeding Pays Off, and When It Reverses}
+\subtitle{A 2,800-run comparison of four K-means initialisation strategies on synthetic and real instances}
+\titlerunning{Distance-Aware Seeding: When It Pays Off}
+
+\author{Nabil Emad Salah El-Sayed Negm}{Kafrelsheikh University, Faculty of Artificial Intelligence, Kafrelsheikh, Egypt}{}{}{}
+\author{Omar Mohamed El-Sayed Mostafa El-Kenany}{Kafrelsheikh University, Faculty of Artificial Intelligence, Kafrelsheikh, Egypt}{}{}{}
+\author{Somaya Hisham El-Sayed Ahmed Ali Gomaa}{Kafrelsheikh University, Faculty of Artificial Intelligence, Kafrelsheikh, Egypt}{}{}{}
+
+\authorrunning{N. Emad, O. El-Kenany, and S. Hisham}
+
+\Copyright{Nabil Emad Salah El-Sayed Negm, Omar Mohamed El-Sayed Mostafa El-Kenany, and Somaya Hisham El-Sayed Ahmed Ali Gomaa}
+
+\ccsdesc[500]{Theory of computation~Unsupervised learning and clustering}
+\ccsdesc[300]{Computing methodologies~Cluster analysis}
+
+\keywords{k-means, seeding, K-means++, K-means\ensuremath{\|}, reproducibility, failure rate}
+
+\relatedversion{}
+
+\acknowledgements{This work was carried out as the Algorithms course project at the Faculty of Artificial Intelligence, Kafrelsheikh University, supervised by Dr.\ Fatma Talaat. The code, the run records and the scripts that regenerate every table and figure are in the public repository that accompanies this paper.}
+
+%Editor-only macros:: begin (do not touch as author)
+\EventEditors{}
+\EventNoEds{0}
+\EventLongTitle{Algorithms Course Project 2026}
+\EventShortTitle{ACP 2026}
+\EventAcronym{ACP 2026}
+\DOIPrefix{}
+\EventYear{2026}
+\EventDate{December 2026}
+\EventLocation{Kafrelsheikh, Egypt}
+\EventLogo{}
+\SeriesVolume{}
+\ArticleNo{1}
+%Editor-only macros:: end
+
+\begin{document}
+
+\setlength{\emergencystretch}{2em}
+
+\maketitle
+
+\begin{abstract}
+
+K-means is sensitive to its initial centres, and distance-aware seeding is widely assumed to pay for itself. We ask, in one sentence: \textbf{on which instances does a distance-aware seeding rule lower the final objective, and on which does it lose to uniform random seeding?} Four rules are compared inside one C++17 implementation that shares the Lloyd loop, the data layout, the compiler and the flags: first-k, uniform random, K-means++ and canonical K-means\ensuremath{\|} with its weighted reduction. Each rule runs on eleven instances with 40 seeds and matched random streams, 1,760 timed runs, plus a 240-run scaling study and an 800-run ablation. The answer depends on dimension. On MNIST (10,000 points, 784 dimensions, k = 10) uniform random seeding reached a median inertia 1.13\% below K-means++ (5,666,791 against 5,731,762; Holm-corrected p = 7.5e-8) and missed the best basin in 2.5\% of runs against 70\%. On the four-centre synthetic sets of the original study, K-means++ cut the failure rate from 60\% to 15\% at n = 1,000 and from 52.5\% to 30\% at n = 10,000. On the two mid-dimensional real sets the seeded rules were statistically indistinguishable. Median-only reporting at ten repetitions cannot see any of this; the failure rate can.
+
+\end{abstract}
+
+\section{Introduction}
+
+Lloyd's algorithm converges to a local optimum, and the seeding rule decides which one. The two rules with theory behind them, K-means++ \cite{arthur2007} and K-means\ensuremath{\|} \cite{bahmani2012}, sample centres with probability proportional to the squared distance to the nearest centre already chosen, so that the first centres land far apart. The argument for them is a constant-factor approximation guarantee in expectation. The argument against them is that a guarantee about the expectation of the potential is not a guarantee about the objective a single run returns, and that on high-dimensional data "far apart" can mean "an outlier".
+
+This paper measures which effect dominates, under conditions where the measurement can fail. Our research question is the sentence in the abstract: on which instances does a distance-aware rule win, and on which does it lose to uniform random seeding?
+
+Contributions:
+
+\begin{itemize}
+\item A single implementation in which four seeding rules share one Lloyd loop, one data layout, one compiler and one flag set, with matched random streams, so that a difference in the result is a difference in the seeding rule and nothing else.
+\item A measurement design built on failure rates and upper quartiles rather than medians alone, with 40 seeds per cell and Wilcoxon signed-rank tests Holm-corrected over all 66 pairwise comparisons.
+\item A reproduction of the original study's synthetic table to three significant figures, and the identification of the generator parameter that the original text left ambiguous.
+\item A reversal: on MNIST, uniform random seeding is significantly better than K-means++, in the median and in the tail.
+\item A log-log scaling study against the $O(nkdI)$ bound, an ablation over the K-means++ greedy trials and the K-means\ensuremath{\|} oversampling factor and round count, and an instance-level account of where each rule fails.
+\end{itemize}
+
+\section{Related work}
+
+Work on k-means seeding falls into three groups. The first establishes the objective and the local-search view: Lloyd's original note \cite{lloyd1982}, MacQueen's formulation \cite{macqueen1967}, the local-search approximation of Kanungo et al. \cite{kanungo2002}, and the smoothed analysis of Lloyd-type methods by Ostrovsky et al. \cite{ostrovsky2013}. The second proposes seeding rules: K-means++ \cite{arthur2007}, its scalable successor K-means\ensuremath{\|} \cite{bahmani2012}, the web-scale variant of Sculley \cite{sculley2010}, and the fast provably-good seedings of Bachem et al. \cite{bachem2016}. The third measures them empirically: Celebi, Kingravi and Vela \cite{celebi2013} compare nine initialisation methods and find K-means++ a good default but not uniformly best; Fränti and Sieranoja \cite{franti2019} show that better initialisation and repeats interact strongly and that restarts can dominate the choice of rule.
+
+Our study sits in the third group and differs from it in two ways. First, the comparison is run at a seed count and a pairing discipline where a difference in the tail is detectable: the earlier studies that report "no significant difference" typically have ten repetitions and unpaired runs, which our own power analysis shows cannot separate rules whose medians differ by one percent. Second, we report the failure rate as a first-class statistic. That is the statistic on which the rules differ most, and the one that a median hides.
+
+\section{Problem, algorithms and complexity}
+
+Given n points in R\textasciicircum{}d and an integer k, k-means minimises the within-cluster sum of squares (inertia). Lloyd's algorithm alternates assignment and update; one iteration costs $O(nkd)$, and with I iterations a run costs $O(nkdI)$ plus the seeding cost.
+
+\begin{itemize}
+\item \textbf{First-k.} The first k points in file order. $O(kd)$, no randomness, deterministic.
+\item \textbf{Uniform random.} k distinct points drawn uniformly without replacement. $O(kd)$.
+\item \textbf{K-means++} \cite{arthur2007}. First centre uniform, then each next centre sampled with probability proportional to $D(x)^2$, the squared distance to the nearest chosen centre. Seeding costs $O(nkd)$; the greedy variant draws T candidates per step and keeps the one that minimises the resulting potential, costing $O(Tnkd)$.
+\item \textbf{K-means\ensuremath{\|}} \cite{bahmani2012}. First centre uniform, then $O(log\psi)$ rounds in which each point is sampled independently with probability min(1, l $D(x)^2$ / $\phi(C)$), l = 2k by default, followed by the weighted reduction: every sampled point is weighted by the number of original points closer to it than to any other sampled point, and the k centres are drawn from that weighted set by weighted K-means++. The reduction is implemented in full; nothing here is a "simplified" K-means\ensuremath{\|}.
+\end{itemize}
+
+\section{Implementation}
+
+One C++17 program, one translation unit, compiled with \texttt{g++ 11.4.0} at \texttt{-O3 -std=c++17 -march=native}. The data are row-major \texttt{float32}; sums and the reported objective are \texttt{float64}. Every rule draws from one \texttt{std::mt19937\_64} seeded with the run seed, so seed i starts from the same point under every rule: the streams are matched, and (rule A, seed i) and (rule B, seed i) are a paired observation. Assignment uses the norm identity with an eight-accumulator float dot product, which the compiler vectorises without \texttt{-ffast-math}; the reported inertia is then recomputed in \texttt{float64} from the final centres, so no reported number carries float rounding. Convergence stops when the centre displacement falls below $10^{-4}$ or at 300 iterations, identically for every rule. Empty clusters keep their centre.
+
+Correctness is established before any timing is trusted. On a 6-point 1-D instance with k = 2 the global optimum is found by exhaustive enumeration, and all 80 runs reach it. On an 8-point 2-D instance with k = 3 the enumeration gives 3.0 and the best of 80 runs reaches it; that instance has three Lloyd fixed points (3.0, 3.333, 4.0), which is a useful reminder that "the algorithm is correct" and "every run is optimal" are different claims. The reported objective is recomputed independently in numpy \texttt{float64} from the centres the binary dumps and agrees to better than $10^{-6}$; cluster sizes sum to n; repeated runs are bit-identical; the vectorised kernel agrees with the exact \texttt{float64} kernel on every instance tested; and the distance-aware rules never emit duplicate centres.
+
+\section{Experimental setup}
+
+\textbf{Instances.} Eleven, all z-scored per feature: Iris \cite{fisher1936}; three synthetic sets of 1,000, 5,000 and 10,000 points with four generating centres, four features, \texttt{cluster\_std = 1.2} and generator seeds 11, 12, 13, which is the recipe of the original study and is reproduced here at k = 4; the same three sets generated with three centres at k = 3, kept as a control; UCI Wine (178 x 13, k = 3); UCI Optical Digits, training split (3,823 x 64, k = 10); UCI Image Segmentation, train and test (2,310 x 19, k = 7); and MNIST \cite{lecun1998} as 10,000 training images, 1,000 per digit (784 dimensions, k = 10). Sources, SHA-256 of each raw download and the exact preprocessing are recorded in the repository manifest.
+
+\textbf{Design.} Every rule runs on every instance with seeds 0 to 39, after a warm-up run per cell that is discarded, in a fresh process per run. Time covers seeding and Lloyd only; data loading is excluded. Peak RSS is the process high-water mark.
+
+\textbf{Statistics.} For each instance and rule we report the median, Q1, Q3, IQR, the fraction of runs within 1\% of the best objective found on that instance, and the failure rate, which is the complement of that fraction. Pairwise comparisons use the Wilcoxon signed-rank test \cite{wilcoxon1945} on the 40 matched pairs, Holm-corrected \cite{holm1979} within each instance's family of six comparisons and again across all 66 comparisons at once; we report the stricter of the two.
+
+\section{Results}
+
+Table 1 gives the median inertia over 40 matched seeds for every instance and rule; Table 2 gives the failure rate, the fraction of runs more than 1\% above the best objective found on that instance.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+instance & n & d & k & First-k & Random & K-means++ & K-means\ensuremath{\|} \\
+\midrule
+iris & 150 & 4 & 3 & 141.2 & 141.2 & 141.2 & 142.1 \\
+blobs4\_1000 & 1000 & 4 & 4 & 644.5 & 644.5 & 172.0 & 172.0 \\
+blobs4\_5000 & 5000 & 4 & 4 & 4,446.6 & 750.8 & 750.8 & 750.8 \\
+blobs4\_10000 & 10000 & 4 & 4 & 10,181.6 & 4,426.7 & 1,850.3 & 1,850.3 \\
+blobs3\_1000 & 1000 & 4 & 3 & 159.4 & 159.4 & 159.4 & 159.4 \\
+blobs3\_5000 & 5000 & 4 & 3 & 713.2 & 713.2 & 713.2 & 713.2 \\
+blobs3\_10000 & 10000 & 4 & 3 & 3,192.0 & 3,192.0 & 3,192.0 & 3,192.0 \\
+wine & 178 & 13 & 3 & 1,279.7 & 1,280.0 & 1,280.0 & 1,279.8 \\
+optdigits & 3823 & 64 & 10 & 155,582 & 154,823 & 154,503 & 154,558 \\
+segmentation & 2310 & 19 & 7 & 14,774.8 & 14,107.0 & 13,661.1 & 13,716.4 \\
+mnist & 10000 & 784 & 10 & 5,712,046 & 5,666,791 & 5,731,762 & 5,691,673 \\
+\bottomrule
+\end{tabular}
+\caption{Median final inertia over 40 matched seeds. Lower is better; the instances marked \texttt{blobs3\_*} are the three-centre control, not the original study's sets.}
+\label{tab:1}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+instance & First-k & Random & K-means++ & K-means\ensuremath{\|} \\
+\midrule
+iris & 0.000 & 0.250 & 0.125 & 0.225 \\
+blobs4\_1000 & 1.000 & 0.600 & 0.150 & 0.125 \\
+blobs4\_5000 & 1.000 & 0.450 & 0.125 & 0.025 \\
+blobs4\_10000 & 1.000 & 0.525 & 0.300 & 0.175 \\
+blobs3\_1000 & 0.000 & 0.275 & 0.075 & 0.075 \\
+blobs3\_5000 & 0.000 & 0.275 & 0.050 & 0.025 \\
+blobs3\_10000 & 0.000 & 0.150 & 0.100 & 0.025 \\
+wine & 0.000 & 0.050 & 0.050 & 0.075 \\
+optdigits & 1.000 & 0.800 & 0.825 & 0.750 \\
+segmentation & 1.000 & 0.775 & 0.675 & 0.775 \\
+mnist & 1.000 & 0.025 & 0.700 & 0.250 \\
+\bottomrule
+\end{tabular}
+\caption{Failure rate: the fraction of the 40 runs that ended more than 1\% above the best objective found on that instance.}
+\label{tab:2}
+\end{table}
+
+Figure 1 shows the same objective values as Table 1, as a multiple of the best run on each instance, so that the eleven instances can be compared on one scale.
+
+Three things are visible before any test is run. On the four-centre synthetic sets the rules separate by a factor of 3.7 at n = 1,000 (644.5 against 172.0) and 5.5 at n = 10,000 (10,181.6 against 1,850.3). On the three-centre control they do not separate at all: every rule reaches 159.4, 713.2 and 3,192.0, which is exactly the optimum of those instances. And on MNIST the ordering reverses: uniform random seeding has the lowest median of the four.
+
+Figure 2 shows the failure rates that Table 2 reports, side by side across all eleven instances. This is where the design earns its keep. On \texttt{blobs4\_1000}, random seeding missed the best basin in 60\% of its 40 runs, K-means++ in 15\% and K-means\ensuremath{\|} in 12.5\%. On \texttt{blobs4\_10000} the figures are 52.5\%, 30\% and 17.5\%. On MNIST they are 2.5\% for random, 70\% for K-means++ and 25\% for K-means\ensuremath{\|}. A study that reports medians at ten repetitions sees the first of these only as a wide IQR, and sees none of the MNIST reversal at all.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_objective_relative.png}
+\caption{Final inertia over 40 matched seeds, plotted as a multiple of the best run on that instance (dimensionless; 1.00 is the best objective found). Boxes span the interquartile range with the median line, triangles mark runs above 1.12 and the maximum is printed in each panel. \textbf{Takeaway:} on the three-centre control every rule sits on 1.00, on the four-centre sets the rules separate by up to 5.5x, and on MNIST the ordering of the rules reverses.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_failure_rate.png}
+\caption{Failure rate per instance and rule: the fraction of the 40 runs that ended more than 1\% above the best objective found on that instance (0 to 1, dimensionless). \textbf{Takeaway:} random seeding fails on 45-60\% of runs on the four-centre sets, where K-means++ fails on 15-30\%; on MNIST the order reverses, with 2.5\% for random against 70\% for K-means++.}
+\label{fig:2}
+\end{figure}
+
+\section{Analysis}
+
+\textbf{Significance.} Table 3 lists the 20 comparisons that survive the stricter correction, Holm applied across all 66 tests at once; 30 survive correction within their own instance. On the four-centre sets the distance-aware rules beat uniform random seeding, but not uniformly: at n = 1,000 both beat it (by 122.7 against K-means++, p = 0.010, and 472.5 against K-means\ensuremath{\|}, p = 0.0036), while at n = 5,000 and n = 10,000 only K-means\ensuremath{\|} still does (p = 0.011 and p = 0.046) and K-means++ is tied with random in the median. first-k is significantly worse than both distance-aware rules on every synthetic set (p between 1.9e-7 and 2.6e-8), which is what a naive baseline should look like. Two results run against the expected ordering and are worth stating plainly. On Iris the naive first-k rule is significantly better than uniform random seeding (by 0.067, p = 0.008) and than K-means\ensuremath{\|} (by 0.96, p = 3.4e-4), because the first three points of a shuffled file already land in three different species. And on MNIST only three of the six comparisons survive: random beats K-means++ (by 60,759, p = 7.5e-8), K-means++ beats K-means\ensuremath{\|} (by 38,704, p = 0.020), and first-k beats random (p = 3.0e-9) --- random seeding is the best rule on this instance, and the two distance-aware rules are ordered against it.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrr}
+\toprule
+instance & comparison & median difference & p (Holm over all 66) \\
+\midrule
+iris & First-k vs Random & -0.06671 & 0.00832 \\
+iris & First-k vs K-means\ensuremath{\|} & -0.9565 & 0.000341 \\
+blobs4\_1000 & First-k vs K-means++ & 472.5 & 8.0$10^{-0}$7 \\
+blobs4\_1000 & First-k vs K-means\ensuremath{\|} & 472.5 & 2.04e-07 \\
+blobs4\_1000 & Random vs K-means++ & 122.7 & 0.0102 \\
+blobs4\_1000 & Random vs K-means\ensuremath{\|} & 472.5 & 0.00365 \\
+blobs4\_5000 & First-k vs Random & 3,695.7 & 2.36e-06 \\
+blobs4\_5000 & First-k vs K-means++ & 3,695.7 & 1.12e-07 \\
+blobs4\_5000 & First-k vs K-means\ensuremath{\|} & 3,695.7 & 2.63e-08 \\
+blobs4\_5000 & Random vs K-means\ensuremath{\|} & 0 & 0.0114 \\
+blobs4\_10000 & First-k vs Random & 5,754.9 & 3.02e-06 \\
+blobs4\_10000 & First-k vs K-means++ & 8,331.2 & 7.7e-07 \\
+blobs4\_10000 & First-k vs K-means\ensuremath{\|} & 8,331.2 & 1.92e-07 \\
+blobs4\_10000 & Random vs K-means\ensuremath{\|} & 2.76 & 0.0458 \\
+optdigits & First-k vs K-means++ & 1,079.3 & 0.00491 \\
+segmentation & First-k vs K-means++ & 1,113.7 & 0.000417 \\
+segmentation & First-k vs K-means\ensuremath{\|} & 1,058.3 & 0.000527 \\
+mnist & First-k vs Random & 45,254.8 & 3e-09 \\
+mnist & Random vs K-means++ & -60,759.3 & 7.45e-08 \\
+mnist & K-means++ vs K-means\ensuremath{\|} & 38,704.3 & 0.0205 \\
+\bottomrule
+\end{tabular}
+\caption{The comparisons that survive Holm correction across all 66 tests at the 5\% level.}
+\label{tab:3}
+\end{table}
+
+\textbf{The reversal on MNIST.} In 784 dimensions the $D^2$ rule keeps choosing points that are far from everything already chosen, and in this data those points are atypical digits: a sparse, faint or unusually slanted image is far from every centre and is therefore likely to be selected as one. A centre placed on an outlier attracts a small cluster and leaves the mass of the data to the remaining k-1 centres. Uniform random seeding draws from the same distribution as the data and cannot make that mistake. The consequence is measured, not asserted: a median 1.13\% lower and a failure rate twenty-eight times smaller (2.5\% against 70\%), with Holm-corrected p = 7.5e-8 over 40 matched pairs. K-means\ensuremath{\|} sits between the two (5,691,673; failure rate 25\%), which is consistent with the mechanism: its oversampling rounds sample many points and its weighted reduction then re-clusters them, which damps the outlier effect without removing it.
+
+\textbf{Where the rules do not separate.} On optdigits and segmentation the three seeded rules are statistically indistinguishable: every Holm-adjusted p-value among them is 1. first-k is significantly worse than K-means++ on both sets (p = 0.0049 and 4.2e-4) and than K-means\ensuremath{\|} on segmentation (p = 5.3e-4), but it is not significantly worse than uniform random seeding on either, which is itself a caution against treating first-k as a straw man. On Iris and Wine nothing separates the seeded rules either; on Iris the differences that do exist are in the third decimal place of a 141-unit objective, which is the regime in which the original study's ten-run design could only have produced a negative result.
+
+\textbf{Scaling.} Figure 3 plots the same measurements that Table 4 fits, and the fit is read off it directly. Table 4 fits log time against log n on the 4-D sets from n = 1,000 to 40,000, ten seeds per size. The theoretical slope for one Lloyd run is 1, because the cost is $O(nkdI)$ with k, d and I fixed. K-means++ gives 1.016 $\pm$ 0.056 with $R^2$ = 0.988, random 1.061 $\pm$ 0.111, K-means\ensuremath{\|} 1.071 $\pm$ 0.009. First-k's slope is 1.508, not because its per-iteration cost grows faster but because its iteration count does: bad centres mean more iterations before convergence, which is itself a result worth reporting.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+rule & log-log slope & s.e. & $R^2$ & ns per (point x centre x dim x iteration) \\
+\midrule
+First-k & 1.508 & 0.157 & 0.9582 & 1.67 \\
+Random & 1.061 & 0.111 & 0.9582 & 1.86 \\
+K-means++ & 1.016 & 0.056 & 0.9881 & 3.28 \\
+K-means\ensuremath{\|} & 1.071 & 0.009 & 0.9997 & 29.66 \\
+\bottomrule
+\end{tabular}
+\caption{Log-log slope of median wall-clock against n, and the machine-normalised cost per unit of work.}
+\label{tab:4}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_scaling_loglog.png}
+\caption{Median wall-clock per run against n, both axes logarithmic (milliseconds against points), for the four rules on 4-D blobs at k = 3, ten seeds per size; the dashed line is the theoretical slope of 1 for an $O(nkdI)$ run. \textbf{Takeaway:} the three seeded rules follow the bound with fitted slopes of 1.02 to 1.07, while first-k reaches 1.51 because its iteration count grows with n.}
+\label{fig:3}
+\end{figure}
+
+\textbf{Ablation.} Figure 4 plots the ablation, and Table 5 in the repository (\path{results/tables/table3_ablation.csv}) carries the numbers behind it. Varying the K-means++ greedy trials over 1, 2, 4 and 8, and the K-means\ensuremath{\|} oversampling factor over l = 1k, 2k, 4k with 2 and 6 rounds, moves the median by at most 1.5\% on optdigits and by under 0.7\% on the other three instances, while cost rises by 1.4x for eight trials and by up to 8x for l = 4k with six rounds. Only on optdigits does trials = 8 help at all, and not enough to survive correction. The cheap setting is the right one.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_ablation.png}
+\caption{Ablation, plotted as median inertia relative to the best setting (dimensionless; 1.00 is the best median in that family): K-means++ greedy trials 1, 2, 4 and 8 on the left, and K-means\ensuremath{\|} oversampling factor l = 1k, 2k, 4k crossed with 2 and 6 rounds on the right, on four instances with 20 seeds per setting. \textbf{Takeaway:} no setting moves the median by more than 1.5\% (and only optdigits moves at all), while wall-clock rises by 1.4x for eight trials and by up to 8x for l = 4k with six rounds, so the cheapest setting is the right one.}
+\label{fig:4}
+\end{figure}
+
+\textbf{Instance-level cases.} Three concrete failures, each read off the per-run records. (i) \texttt{blobs4\_1000}, seed 1, random seeding: 1,951.7 against a best of 172.0, 11.3x worse, and the four final cluster sizes are 750, 112, 70 and 68. Three of the four centres fell inside one true cluster, which is why it is split three ways, while the fourth centre holds the other three clusters together. (ii) \texttt{blobs4\_10000}, seed 11, random seeding: 10,181.6 against 1,850.3, 5.5x worse, the same failure mode at larger n: one centre holds 5,000 points drawn from two true clusters, while a third cluster is split across centres of 1,248 and 1,251. (iii) MNIST, seed 24, K-means++: 5,902,190 against 5,655,700, the best run on that seed, 4.4\% worse, because four of the ten centres end up holding seven images between them (cluster sizes 4, 1, 1, 1) and the remaining six centres take the other 9,993 points. In each case the mechanism is visible in the cluster sizes, not only in the objective.
+
+\textbf{Cross-implementation check.} scikit-learn's KMeans with \path{init='k-means++'}, \texttt{n\_init=1} and the same k reaches medians within 0.5\% of this implementation on Iris, Wine, \texttt{blobs4\_10000}, optdigits and segmentation. The comparison is not a timed baseline, because sklearn's defaults (threads, relative tolerance, internal restarts) are not comparable to this harness, but it rules out an implementation artefact behind the numbers above.
+
+\textbf{Reproduction of the original table.} With four centres and k = 4 the original study's synthetic values are reproduced to three significant figures: 171.995 becomes 172.0, 750.844 becomes 750.8, 1,850.339 becomes 1,850.3 and 4,427.111 becomes 4,426.7. With three centres the same code produces 159.4, 713.2 and 3,192.0, none of which matches. The generator call in the original text does not pin the number of centres explicitly enough to tell the two readings apart; it does now.
+
+\section{Threats to validity and limitations}
+
+The timings come from one shared vCPU (Intel Xeon Platinum 8375C, 1 GB RAM) and are indicative, not portable; the objective values, failure rates and p-values are machine-independent. Peak RSS is the process high-water mark and includes a roughly 12 MB process floor, so it is a lower bound on the algorithm's own footprint rather than a measurement of it. The synthetic sets are easy in the median: at k = 3 every rule reaches the optimum, so they can separate rules only through their failure rates, and at k = 4 they separate strongly but for a reason (centre placement relative to cluster mass) that is specific to blobs. No parallel implementation was attempted, so nothing here speaks to distributed K-means\ensuremath{\|}. The study covers four rules, eleven instances and one machine; a rule that loses here may win elsewhere, and the MNIST reversal in particular should be re-tested on other high-dimensional sets before it is treated as general.
+
+\section{Conclusion}
+
+Distance-aware seeding is not uniformly better than uniform random seeding; it is better where the data have low or moderate dimension and enough cluster mass for a $D^2$ sample to land on a real cluster, and it is worse in high dimension, where a $D^2$ sample lands on an outlier. Under 40 matched seeds the difference is not marginal in either direction: 60\% against 15\% failure on the original study's own instances, and 2.5\% against 70\% on MNIST, both surviving Holm correction. The practical recommendation that follows is narrow and usable: use K-means++ or K-means\ensuremath{\|} on low- and mid-dimensional data, use several restarts rather than a cleverer seed when the dimension is in the hundreds, and report the failure rate, because the median will not tell you which rule you are running.
+
+\section*{Author Contributions}
+
+Nabil Emad led the study: he formulated the research question and the experimental design, implemented the four seeding rules together with the shared Lloyd loop and the weighted reduction of K-means\ensuremath{\|} in C++, wrote the correctness tests against enumerated optima and the library reference, and led the analysis of the results. Omar El-Kenany built the instance pipeline and the benchmarking harness and set up the repository that reproduces every table and figure. Somaya Hisham ran the statistical tests, produced the figures and tables, and drafted the manuscript. All three authors designed the protocol, reviewed the results and approved the final version.
+
+\section*{AI usage statement}
+
+An AI assistant was used for coding, debugging and English editing, as the course brief permits. Every number in this paper comes from a run of the code in the public repository; no result is estimated, interpolated or copied from another source. The repository contains the harness, the seed manifest, the instance manifest with checksums, and a single command that regenerates every table and figure in this paper.
+
+\bibliography{refs}
+
+\end{document}

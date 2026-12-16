@@ -1,8 +1,10 @@
 # K-means seeding: a reproducible comparison of four initialisation strategies
 
-This repository is the experimental study behind the paper *Seeding Strategies for
-Lloyd's K-means: A Reproducible Comparison*. It exists so that every number in that
-paper can be regenerated from one command, on any machine, from pinned inputs.
+This repository is the experimental study behind the paper *When Distance-Aware
+Seeding Pays Off, and When It Reverses: A 2,800-run comparison of four K-means
+initialisation strategies on synthetic and real instances*. It exists so that every
+number in that paper can be regenerated from one command, on any machine, from
+pinned inputs.
 
 Four seeding strategies are compared under one implementation:
 
@@ -21,12 +23,14 @@ parallelism, no restarts, one process per run.
 
 ```bash
 make quick      # compile, run the correctness tests, do one Iris comparison (~5 s)
-make all        # the full study: instances, 2,320 runs, every table and figure (~12 min on 1 core)
+make all        # the full study: instances, 2,800 runs, every table and figure (~12 min on 1 core)
 ```
 
-`make all` writes `results/raw_runs.csv`, `results/scaling_runs.csv`,
-`results/ablation_runs.csv`, `results/tables/*.csv` and `results/figures/*.png`.
-`results/RESULTS.md` is generated from those tables.
+`make all` writes `results/raw_runs.csv` (1,760 timed runs), `results/scaling_runs.csv`
+(240 runs), `results/ablation_runs.csv` (800 runs), `results/tables/*.csv` and
+`results/figures/*.png`. `results/RESULTS.md` is generated from those tables. The
+2,800 runs are the whole study: eleven instances x four strategies x 40 matched
+seeds, plus the scaling and ablation sweeps.
 
 ## What is measured
 
@@ -41,7 +45,8 @@ rate, median wall-clock and median iteration count.
 
 Statistics: Wilcoxon signed-rank, paired by seed, for all six pairwise strategy
 comparisons on each instance, Holm-corrected within the instance's family of six,
-and again across all 48 comparisons at once (`results/tables/table2_wilcoxon.csv`).
+and again across all 66 comparisons at once (eleven instances x six pairs,
+`results/tables/table2_wilcoxon.csv`).
 
 ## Instances
 
@@ -51,7 +56,8 @@ SHA-256 of the raw download and the exact preprocessing.
 | instance | n | d | k | source |
 | --- | --- | --- | --- | --- |
 | iris | 150 | 4 | 3 | UCI Iris |
-| blobs_1000 / 5000 / 10000 | 1k / 5k / 10k | 4 | 3 | `make_blobs(centers=3, cluster_std=1.2, random_state=11/12/13)`, as documented in the draft paper |
+| blobs4_1000 / 5000 / 10000 | 1k / 5k / 10k | 4 | 4 | `make_blobs(n_samples=n, centers=4, cluster_std=1.2, random_state=11/12/13)`, standardised: the main synthetic sets |
+| blobs3_1000 / 5000 / 10000 | 1k / 5k / 10k | 4 | 3 | `make_blobs(n_samples=n, centers=3, cluster_std=1.2, random_state=11/12/13)`, standardised: a three-centre control, not the original study's sets |
 | wine | 178 | 13 | 3 | UCI Wine |
 | optdigits | 3,823 | 64 | 10 | UCI Optical Digits, training split |
 | segmentation | 2,310 | 19 | 7 | UCI Image Segmentation, train + test |
@@ -70,6 +76,8 @@ scripts/build_instances.py  raw -> float32, with the manifest
 scripts/fetch_raw.sh        downloads the public datasets into data/raw/
 scripts/run_all.py          the harness (smoke / main / scaling / ablation)
 scripts/analyze.py          tables, statistics, figures
+scripts/make_results_md.py  results/RESULTS.md from the tables
+paper/                      the paper: Markdown source, PDF, DOCX, LIPIcs sources
 SEEDS.md                    seed manifest and how streams are matched
 results/                    every number the paper reports
 ```
@@ -107,8 +115,9 @@ statistics and do not depend on the machine.
   speedup and the K-means‖ variant here is the sequential algorithm.
 * Peak RSS is the process high-water mark, which includes a fixed ~12 MB process
   baseline; it is a floor on memory, not a measurement of the algorithm alone.
-* The synthetic blobs are easy: on all three, every seeded strategy reaches the same
-  objective, so they can separate the strategies only through their failure rates.
+* The synthetic blobs are easy. On the three-centre control every strategy reaches the
+  same objective, so that set separates nothing. On the four-centre sets the rules
+  separate in the median at n = 1,000 and in the failure rate at all three sizes.
 * `firstk` is deterministic, so its IQR is zero by construction and it cannot be
   paired meaningfully with the randomised strategies; its Wilcoxon rows compare one
   constant against 40 draws.

@@ -3,3 +3,13 @@ data/*.f32
 data/raw/
 __pycache__/
 *.pyc
+
+# LaTeX build products
+*.aux
+*.log
+*.blg
+*.out
+*.vtc
+paper/lipics/lipics-authors.zip
+paper/lipics/lipics-v2021-authors-guidelines.pdf
+paper/lipics/lipics-v2021-sample-article.*
