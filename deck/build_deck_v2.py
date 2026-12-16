@@ -412,7 +412,7 @@ for i, (num, t) in enumerate(tk):
     text(s, M, y, 0.7, 0.5, num, size=20, font=DISPLAY, bold=True, color=ACCENT_BRIGHT)
     text(s, M + 0.75, y - 0.04, 10.3, 0.9, t, size=24, font=DISPLAY, bold=True, color=WHITE, ls=1.15)
     rect(s, M, y + 0.92, CW, 0.008, HAIR_DARK)
-text(s, M, 6.00, 4.0, 0.3, "presenter split  ·  proposed", size=10.5, bold=True, spc=200, caps=True, color=ACCENT_BRIGHT)
+text(s, M, 6.00, 4.0, 0.3, "presenter split", size=10.5, bold=True, spc=200, caps=True, color=ACCENT_BRIGHT)
 text(s, M, 6.30, 11.2, 0.4,
      "Nabil Emad  slides 1\u20135      ·      Omar El-Kenany  slides 6\u20139      ·      Somaya Hisham  slides 10\u201314",
      size=13, color=MIST)
